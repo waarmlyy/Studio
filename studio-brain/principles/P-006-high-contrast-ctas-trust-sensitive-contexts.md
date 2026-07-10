@@ -10,7 +10,7 @@ confidence: high
 source_projects: []
 related: []
 created: 2026-07-09
-tags: [#domain/conversion, #domain/ui, #stage/creative-director, #status/approved]
+tags: [#domain/conversion, #domain/ui, #stage/creative-director, #project-type/local-service, #project-type/saas, #status/approved]
 ---
 
 ## Statement
