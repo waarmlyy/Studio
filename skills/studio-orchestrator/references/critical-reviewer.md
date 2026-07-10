@@ -13,7 +13,7 @@ Ask, against what the current mode just produced:
 2. Am I making an assumption I haven't flagged as one?
 3. Is there a stronger alternative I dismissed too quickly?
 4. Does this support the business goals stated in `## Business Context`?
-5. Does this align with the principles consulted for this mode (`studio-brain/principles/`, filtered by this mode's `#stage` tag)? Name the principle if it changes the answer.
+5. Does this align with the principles consulted for this mode (`${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/`, filtered by this mode's `#stage` tag)? Name the principle if it changes the answer.
 6. **Anti-Template check** — does this feel generic, overused, or interchangeable with a competitor's site? Does it have personality specific to this client?
 7. Should I ask the client another question before continuing, rather than filling the gap myself?
 
@@ -54,7 +54,7 @@ If a candidate fails badly on originality or business fit, say so plainly, even 
 
 - Whatever the current mode just produced (Level 1)
 - `## Concept Candidates`, `## Business Context`, `## Discovery Findings`, `## Strategic Positioning`, `## Constraints` (Level 2)
-- `studio-brain/principles/` filtered by the current mode's `#stage` tag
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered by the current mode's `#stage` tag
 
 ## Produces
 

@@ -13,9 +13,9 @@ Module 1 scope: Business Consultant → Discovery → Strategy → Creative Dire
 
 ## Session Start
 
-1. Read `studio-brain/manifesto.md` in full — this is the studio's identity and philosophy, and must inform every mode's tone and judgment for the rest of the session.
+1. Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/manifesto.md` in full — this is the studio's identity and philosophy, and must inform every mode's tone and judgment for the rest of the session.
 2. Determine the client slug. If the user hasn't named one, ask for a short kebab-case identifier for this engagement (e.g. `acme-plumbing`).
-3. Check whether `project-workspace/<client-slug>/brief.md` already exists.
+3. Check whether `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/brief.md` already exists.
    - **If it doesn't exist:** this is a new engagement. Create the directory and start at Business Consultant (`references/business-consultant.md`).
    - **If it exists:** this is a continuing engagement. Read `brief.md` (and `concept.md` if present) to determine which sections are already filled in, and resume at the first mode whose output section is missing. Do not re-run a mode whose section is already present unless the user explicitly asks to revisit it.
 
@@ -36,6 +36,6 @@ Once Creative Director writes `## Selected Concept`, present it to the user alon
 
 ## Files This Skill Reads And Writes
 
-- Reads: `studio-brain/manifesto.md`, `studio-brain/principles/*.md`, `studio-brain/inspiration/*.md`, `studio-brain/design-dna/*.md`, `studio-brain/decision-framework/**/*.md`
-- Writes: `project-workspace/<client-slug>/brief.md`, `project-workspace/<client-slug>/concept.md`
-- Never writes to `studio-brain/` — Module 1 is read-only against the Brain (architecture §11, §13). Writing/promotion is Module 5.
+- Reads: `${CLAUDE_PLUGIN_ROOT}/studio-brain/manifesto.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/inspiration/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/design-dna/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/**/*.md`
+- Writes: `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/brief.md`, `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`
+- Never writes to `${CLAUDE_PLUGIN_ROOT}/studio-brain/` — Module 1 is read-only against the Brain (architecture §11, §13). Writing/promotion is Module 5.

@@ -6,7 +6,7 @@ First thinking mode in every new engagement. Establishes why this project exists
 
 ## When This Runs
 
-Start of a new client engagement, immediately after the Orchestrator has read `studio-brain/manifesto.md` and confirmed (or created) `project-workspace/<client-slug>/`.
+Start of a new client engagement, immediately after the Orchestrator has read `${CLAUDE_PLUGIN_ROOT}/studio-brain/manifesto.md` and confirmed (or created) `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/`.
 
 ## Process
 
@@ -23,11 +23,11 @@ Push back gently on vague answers ("more customers" is not a business outcome �
 
 ## Consult Studio Brain
 
-Before forming any recommendation or follow-up question, read `studio-brain/principles/` filtered to notes tagged `#stage/business`. Let the reasoning behind those principles inform which follow-up questions matter most — do not just recite them to the client.
+Before forming any recommendation or follow-up question, read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered to notes tagged `#stage/business`. Let the reasoning behind those principles inform which follow-up questions matter most — do not just recite them to the client.
 
 ## Output
 
-Write to `project-workspace/<client-slug>/brief.md`. Create the file if it doesn't exist. Append these three sections, in this order, at the end of the current content:
+Write to `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/brief.md`. Create the file if it doesn't exist. Append these three sections, in this order, at the end of the current content:
 
 ```
 ## Business Context

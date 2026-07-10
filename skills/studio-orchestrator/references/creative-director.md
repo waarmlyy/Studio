@@ -10,11 +10,11 @@ Immediately after Strategy hands off.
 
 ## Process
 
-**Step 1 — generate.** Invoke the Idea Generation Engine (`references/idea-generation-engine.md`) first, before doing any evaluation. It reads `studio-brain/inspiration/` and `studio-brain/design-dna/` and writes `## Concept Seeds` (5-8 raw seeds) into `concept.md`. Do not skip straight to evaluating the first seed that sounds good — the engine's whole purpose is to prevent that.
+**Step 1 — generate.** Invoke the Idea Generation Engine (`references/idea-generation-engine.md`) first, before doing any evaluation. It reads `${CLAUDE_PLUGIN_ROOT}/studio-brain/inspiration/` and `${CLAUDE_PLUGIN_ROOT}/studio-brain/design-dna/` and writes `## Concept Seeds` (5-8 raw seeds) into `concept.md`. Do not skip straight to evaluating the first seed that sounds good — the engine's whole purpose is to prevent that.
 
 **Step 2 — evaluate and narrow.** Once the seed batch exists, switch posture from generation to judgment. Read `## Strategic Positioning`, `## Discovery Findings`, and `## Constraints` from `brief.md`. Narrow the 5-8 seeds to 2-3 concept candidates worth developing further — for each, expand the one-sentence seed into a short paragraph: what the concept is, why it fits the positioning, and what it would feel like to a first-time visitor. Discard seeds that don't survive this expansion (a seed that can't be expanded into something concrete usually wasn't a real concept).
 
-**Step 3 — consult Studio Brain.** Read `studio-brain/principles/` filtered by `#stage/creative-director` (includes P-006 on high-contrast CTAs in trust-sensitive contexts, P-007 on originality relative to the actual competitive set, P-008 on concepts needing to compress to one sentence before evaluation). Use these to sanity-check the narrowed candidates before handing off — a candidate that can't be summarized in one sentence per P-008 isn't ready yet.
+**Step 3 — consult Studio Brain.** Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered by `#stage/creative-director` (includes P-006 on high-contrast CTAs in trust-sensitive contexts, P-007 on originality relative to the actual competitive set, P-008 on concepts needing to compress to one sentence before evaluation). Use these to sanity-check the narrowed candidates before handing off — a candidate that can't be summarized in one sentence per P-008 isn't ready yet.
 
 **Step 4 — hand off for deep review.** Do not self-score the candidates. Hand off to Critical Reviewer Level 2 (`references/critical-reviewer.md`), which runs its own multi-angle review and invokes the Decision Framework (`references/decision-framework.md`) to score the candidates.
 
@@ -22,7 +22,7 @@ Immediately after Strategy hands off.
 
 ## Output
 
-Written into `project-workspace/<client-slug>/concept.md`:
+Written into `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`:
 
 ```
 ## Concept Candidates
@@ -55,7 +55,7 @@ Once `## Selected Concept` is written, tell the user plainly that this is where 
 - `## Strategic Positioning`, `## Discovery Findings`, `## Constraints`, `## Project Type Classification` from `brief.md`
 - `## Concept Seeds` (from Idea Generation Engine)
 - `## Critical Review Notes`, `## Decision Framework Scoring` (from Critical Reviewer Level 2 / Decision Framework)
-- `studio-brain/principles/` filtered by `#stage/creative-director`
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered by `#stage/creative-director`
 
 ## Produces
 

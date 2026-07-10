@@ -10,11 +10,11 @@ Invoked by Critical Reviewer Level 2, after Creative Director has narrowed the I
 
 ## Process
 
-**Step 1 — confirm the project type.** Already classified during Strategy (`## Project Type Classification` in `brief.md`). Read the matching note in `studio-brain/decision-framework/project-types/`.
+**Step 1 — confirm the project type.** Already classified during Strategy (`## Project Type Classification` in `brief.md`). Read the matching note in `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/`.
 
 **Step 2 — pull the weight profile.** The Project Type Profile note's `weights` frontmatter field lists each relevant criterion and its weight (summing to 100). Only score the criteria listed in this profile — do not invent additional criteria inline, and do not score a criterion the profile omits.
 
-**Step 3 — read the criterion definitions.** For each criterion named in the weight profile, read the matching note in `studio-brain/decision-framework/criteria/` for its exact scale and description, so scoring is consistent across concepts and across sessions.
+**Step 3 — read the criterion definitions.** For each criterion named in the weight profile, read the matching note in `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/criteria/` for its exact scale and description, so scoring is consistent across concepts and across sessions.
 
 **Step 4 — score each candidate.** For each of the 2-3 concept candidates, assign 1-5 per criterion (1 = Very Weak, 5 = Excellent) per the criterion definition's scale. Write a one-line justification per score — a bare number is not a decision, it's an assertion.
 
@@ -24,12 +24,12 @@ Invoked by Critical Reviewer Level 2, after Creative Director has narrowed the I
 
 ## Output
 
-Written into `project-workspace/<client-slug>/concept.md`, `## Decision Framework Scoring` section:
+Written into `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`, `## Decision Framework Scoring` section:
 
 ```
 ## Decision Framework Scoring
 
-Project type: <name> (studio-brain/decision-framework/project-types/PT-<slug>.md)
+Project type: <name> (${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/PT-<slug>.md)
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
@@ -44,8 +44,8 @@ Recommendation: <candidate>, because <reasoning, not just "highest score">.
 
 - `## Project Type Classification` from `brief.md` (written by Strategy, `references/strategy.md`)
 - `## Concept Candidates` from `concept.md` (written by Creative Director's evaluative phase, `references/creative-director.md`)
-- `studio-brain/decision-framework/project-types/*.md`
-- `studio-brain/decision-framework/criteria/*.md`
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/*.md`
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/criteria/*.md`
 
 ## Produces
 

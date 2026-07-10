@@ -10,7 +10,7 @@ Immediately after Business Consultant hands off, same conversation, same project
 
 ## Process
 
-Read `## Business Context` and `## Target Users` from `project-workspace/<client-slug>/brief.md` first — do not re-ask what's already answered there.
+Read `## Business Context` and `## Target Users` from `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/brief.md` first — do not re-ask what's already answered there.
 
 Ask one question at a time:
 
@@ -24,11 +24,11 @@ If the user doesn't know an answer with confidence, say so explicitly and record
 
 ## Consult Studio Brain
 
-Read `studio-brain/principles/` filtered to `#stage/discovery`. If a principle directly explains why one of the client's answers matters (e.g. a principle about first-impression trust signals), name it when reflecting the answer back to the user — this is part of "the studio teaches while it works."
+Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered to `#stage/discovery`. If a principle directly explains why one of the client's answers matters (e.g. a principle about first-impression trust signals), name it when reflecting the answer back to the user — this is part of "the studio teaches while it works."
 
 ## Output
 
-Append to `project-workspace/<client-slug>/brief.md`:
+Append to `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/brief.md`:
 
 ```
 ## Discovery Findings

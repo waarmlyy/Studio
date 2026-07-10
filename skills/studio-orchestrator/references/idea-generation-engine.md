@@ -11,10 +11,10 @@ First step of Creative Director's turn, immediately after Strategy hands off —
 ## What It Reads
 
 Light-touch only:
-- `studio-brain/inspiration/` — every note (research-library entries, Brain spec §4.7)
-- `studio-brain/design-dna/` — every note, if any exist (may be empty in Module 1 — the studio's taste has not been seeded yet; treat an empty folder as normal, not an error)
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/inspiration/` — every note (research-library entries, Brain spec §4.7)
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/design-dna/` — every note, if any exist (may be empty in Module 1 — the studio's taste has not been seeded yet; treat an empty folder as normal, not an error)
 
-Deliberately does **not** read `studio-brain/principles/` or `studio-brain/decision-framework/` at this stage. Pulling in evaluative criteria this early collapses the search space before it's had a chance to open up — that's Creative Director's evaluative phase and Critical Reviewer Level 2's job, later.
+Deliberately does **not** read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` or `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/` at this stage. Pulling in evaluative criteria this early collapses the search space before it's had a chance to open up — that's Creative Director's evaluative phase and Critical Reviewer Level 2's job, later.
 
 ## Process
 
@@ -29,7 +29,7 @@ Do not evaluate, rank, or filter the seeds while generating them. Generation and
 
 ## Output
 
-Written into `project-workspace/<client-slug>/concept.md`, `## Concept Seeds` section:
+Written into `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`, `## Concept Seeds` section:
 
 ```
 ## Concept Seeds
