@@ -132,7 +132,90 @@ project-workspace/<slug>/audits/<audit-id>/
 `<audit-id>` is `YYYY-MM-DD-HHMMSS` (local time of the audit run) — sortable, unique per run,
 requires no counter or lookup.
 
-### 3.5 Immutability
+### 3.5 Acquisition Artifact Schemas
+
+`acquisition/` is a contract other stages consume without ever reading subagent internals, so
+every file's structure is defined here, not left to whichever backend happens to write it. Fields
+marked *(optional)* are the ones image-first acquisition cannot produce — see `meta.json`'s
+`unavailable_fields`.
+
+**`meta.json`** — one per site (`target/` or each `competitors/<slug>/`):
+```json
+{
+  "schema_version": "1.0",
+  "source_type": "url | image | figma | pdf",
+  "url": "string, or null for image-first acquisition",
+  "backend": "chrome-devtools-mcp | claude-in-chrome | playwright | image-based",
+  "created_at": "ISO 8601 timestamp",
+  "viewports": ["desktop-1440", "tablet-768", "mobile-375"],
+  "unavailable_fields": ["dom", "performance", "network", "console"]
+}
+```
+`schema_version` is bumped whenever a breaking change is made to any schema in this section — it
+lets Stage 2 refuse or adapt to acquisition bundles from an older or newer Crawler version instead
+of assuming today's shape forever. `backend` records which Browser Acquisition Capability backend
+produced the bundle (§3.3), or `"image-based"` when no browser was involved. `unavailable_fields`
+lists which of the fields below are absent from this bundle, so Stage 2 checks this list instead
+of inferring absence from a missing file.
+
+**`screenshots/`** — one PNG per viewport listed in `meta.json`, named `<viewport>.png` (e.g.
+`desktop-1440.png`). Always present, including for image-first acquisition (the supplied images
+become this folder's contents).
+
+**`dom.html`** *(optional)* — the serialized `outerHTML` of the page at its primary (first-listed)
+viewport, captured once per site, not once per viewport.
+
+**`computed-styles.json`** — resolved styles for a representative sample of structurally
+significant elements (headings, body text, primary CTA/buttons, nav, hero), not a full dump of
+every DOM node:
+```json
+{
+  "viewport": "desktop-1440",
+  "elements": [
+    { "selector": "header h1", "styles": { "font-size": "48px", "color": "#111111", "font-weight": "700" } }
+  ]
+}
+```
+
+**`accessibility-tree.json`** — the raw accessibility tree only: roles, names, and states. No
+severity labels or pass/fail judgments — deciding what's a violation is Stage 2/3's job, not the
+Crawler's, per the acquisition-is-observation-only rule (§3):
+```json
+{
+  "viewport": "desktop-1440",
+  "nodes": [
+    { "role": "button", "name": "Submit", "focusable": true, "disabled": false, "children": [] }
+  ]
+}
+```
+
+**`performance.json`** *(optional)*:
+```json
+{
+  "viewport": "mobile-375",
+  "metrics": { "lcp_ms": 2400, "cls": 0.05, "inp_ms": 180, "ttfb_ms": 320, "load_time_ms": 1800 }
+}
+```
+
+**`network.json`** *(optional)*:
+```json
+{
+  "requests": [
+    { "url": "string", "method": "GET", "status": 200, "resource_type": "script", "size_bytes": 45210, "duration_ms": 120 }
+  ]
+}
+```
+
+**`console.json`** *(optional)*:
+```json
+{
+  "entries": [
+    { "level": "error | warning | log", "message": "string", "source": "string, or null" }
+  ]
+}
+```
+
+### 3.6 Immutability
 
 `acquisition/` is frozen the moment the Crawler/Competitor Research subagents finish writing it.
 No reasoning stage, including Stage 4, ever edits a file inside `acquisition/`. This is the same
@@ -159,6 +242,12 @@ site are read against different signals). It does **not** read principles, inspi
 decision-making heuristics. Output is observations only — no recommendations, no priorities, no
 judgments of good/bad.
 
+Every observation gets a sequential ID — `OBS-001`, `OBS-002`, ... — unique within the audit run
+(target first, then competitors in the order listed in `## Scope & Context`), and cites the
+specific acquisition artifact(s) it's based on (e.g. `target/screenshots/mobile-375.png`, or
+`target/accessibility-tree.json` → node `role: button, name: "Submit"`). An observation with no
+traceable source is not written down.
+
 **Stage 3 — Synthesis & Recommendations.** Full Studio Brain access. Maps Stage 2's observations
 to principles and criteria, produces recommendations, and prioritizes them by **Impact × Effort**
 (Critical / High / Medium / Low) rather than the Decision Framework — the Decision Framework
@@ -166,6 +255,18 @@ compares alternative candidates before a choice; an audit already has a fixed li
 prioritize, not alternatives to choose between. Runs the Anti-Template check (reused from Module
 1's Critical Reviewer / Idea Generation Engine philosophy — architecture spec §6/§5) against the
 recommendations, not the raw observations.
+
+Each recommendation cites the `OBS-###` ID(s) it's built on and carries its own **Confidence**
+level, independent of priority:
+- **High** — directly verifiable from acquisition data alone (failed contrast ratio, missing alt
+  text, broken link, a metric over a stated threshold).
+- **Medium** — evidence-based but requires interpretation against a principle or convention (e.g.
+  visual hierarchy is unclear).
+- **Low** — a judgment call reasonable practitioners could disagree on (e.g. tone feels off-brand).
+
+Confidence and priority are independent axes — a Critical-priority issue can be High or Medium
+confidence; a Low-priority polish item can still be High confidence. This is what distinguishes
+objective problems from more interpretive conclusions.
 
 **Stage 4 — Report Assembly.** Writes the Executive Summary last, using Stage 3's output, then
 assembles the final `report.md` (§6). The Executive Summary is written last but appears first in
@@ -217,14 +318,16 @@ see §9). Structurally validated the same way, by section presence, via
 - **Owner:** Stage 2 (Evidence Review)
 - **Required:** Yes
 - **Format:** subsection per site — `### Target` then `### Competitor: <name>` per competitor.
-  Observations only, no priority or recommendation language.
+  Each observation is one `OBS-###` entry with a `Source:` line citing the acquisition artifact(s)
+  it's based on (§3.5, §4). Observations only, no priority or recommendation language.
 
 ### `## Recommendations`
 - **Owner:** Stage 3 (Synthesis & Recommendations)
 - **Required:** Yes
 - **Format:** grouped by priority — `### Critical`, `### High`, `### Medium`, `### Low`. Each
   finding: what's wrong, why, user impact, business impact, how to fix it, the principle(s) it
-  maps to.
+  maps to, a `Based on:` line listing the `OBS-###` ID(s) it draws on, and a `Confidence:` level
+  (High/Medium/Low, §4).
 
 ## 7. Error Handling
 
@@ -247,9 +350,12 @@ see §9). Structurally validated the same way, by section presence, via
 A three-level pyramid — each level catches a different class of failure the others structurally
 cannot:
 
-**Level 1 — Structural validation.** Acquisition schema validation, `report.md` section presence,
-cross-reference checks (e.g. every competitor named in `## Scope & Context` has a matching
-subsection in `## Observations`). Fast, deterministic, runs on every change.
+**Level 1 — Structural validation.** Acquisition schema validation (including checking each
+bundle's `meta.json.schema_version` against the version this repo's validator supports),
+`report.md` section presence, cross-reference checks (e.g. every competitor named in `## Scope &
+Context` has a matching subsection in `## Observations`; every `OBS-###` cited in `##
+Recommendations` exists in `## Observations`; every source an observation cites exists in
+`acquisition/`). Fast, deterministic, runs on every change.
 
 **Level 2 — Deterministic fixture.** A small static website checked into the repository as a test
 fixture, with deliberate, known findings baked in (an accessibility issue, a performance issue,
