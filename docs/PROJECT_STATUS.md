@@ -12,6 +12,15 @@ hardening changes from a pre-freeze independent audit (Brain index, Project Work
 and is the version actually frozen as the production foundation. See
 [`releases/v0.1.1.md`](releases/v0.1.1.md).
 
+## Change Policy (in effect since the freeze)
+
+The frozen foundation (Module 1's Orchestrator sequencing, Studio Brain taxonomy, Project Workspace
+Contract, and the two v0.1.1 hardening additions) changes on evidence, not on ideas. A later module
+may modify it only if a real project exposes a limitation, an implemented module cannot be built
+cleanly on it, maintainability demonstrably decreases, or scalability is demonstrably affected —
+and the change must be recorded as its own ADR. Default: preserve stability. See
+[`DECISIONS.md`](DECISIONS.md) ADR-013.
+
 ## Overall Progress
 
 1 of 5 planned modules complete (20%), now frozen. See [`ROADMAP.md`](ROADMAP.md) for the full
@@ -206,10 +215,9 @@ evaluate against):
 
 ## Next Recommended Step
 
-Start Module 2 (Website Audit) — no blockers, and it's the first module to introduce a subagent,
-validating that pattern before Module 3/4 depend on it more heavily. **Do not start without
-explicit user approval** — Module 1 is now the frozen production baseline; per project
-instruction, wait for sign-off before beginning the next module.
+Module 2 (Website Audit) — approved to start. First module to introduce a subagent, validating
+that pattern before Module 3/4 depend on it more heavily. Begins with `superpowers:brainstorming`
+per the same process Module 1 followed, not straight to a plan or implementation.
 
 ## Current Active Branch
 

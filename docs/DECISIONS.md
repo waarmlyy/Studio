@@ -4,6 +4,50 @@ Historical memory of the Studio. Every significant decision — architectural, m
 correction discovered during implementation — gets an entry here, even after it's superseded.
 Newest first.
 
+> **Change policy in effect since the Module 1 freeze (ADR-013):** the frozen foundation changes on
+> evidence, not on ideas. Before proposing any change to Module 1, check it against the four
+> qualifying conditions in ADR-013. If none apply, the default is to leave it alone.
+
+---
+
+## ADR-013 — Post-freeze change policy: evidence-driven, not idea-driven
+
+**Date:** 2026-07-10
+
+**Context:** Module 1 was just frozen (`v0.1.1`) as the production foundation after an independent
+pre-freeze audit. Without an explicit governing policy, later modules risk casually modifying the
+frozen foundation because a new idea seems better in the moment, eroding the stability the freeze
+was meant to establish — the same failure mode the audit itself warned about (schema drift,
+scope creep) but at the level of process, not just code.
+
+**Decision:** From this point forward, changes to the frozen foundation (Module 1's Orchestrator
+sequencing, Studio Brain taxonomy, Project Workspace Contract, and the two v0.1.1 hardening
+additions) are evidence-driven, not idea-driven. A later module may modify the foundation only if
+at least one of the following holds, and the change is recorded as its own ADR:
+
+1. A real project exposes a limitation the foundation actually has (not a hypothetical one).
+2. An implemented module cannot be built cleanly on top of the existing foundation as it stands.
+3. Maintainability demonstrably decreases as a direct result of working within the current
+   foundation.
+4. Scalability is demonstrably affected — not merely predicted or theorized.
+
+Every architectural change to the foundation requires its own ADR, following this document's
+existing format (context, decision, alternatives considered, consequences, future implications).
+Absent a qualifying condition above, **the default decision is to preserve stability** — leave the
+foundation as-is, and address the friction within the new module's own scope instead.
+
+**Alternatives considered:** Not applicable — this is a governance directive set by the project
+owner, not a technical trade-off with rejected alternatives.
+
+**Consequences:** Every future module (starting with Module 2) must treat the four items in scope
+above as load-bearing by default. A design instinct to "improve" something in Module 1 while
+building Module 2 is not, by itself, sufficient justification — it must be checked against the four
+conditions first, and if none clearly apply, built around instead of changed.
+
+**Future implications:** This is the standing review criterion for every future proposal to touch
+the frozen foundation, for as long as Module 1 remains frozen. Revisit this policy itself only if
+it demonstrably obstructs legitimate, evidence-backed change — not preemptively.
+
 ---
 
 ## ADR-012 — Centralize the Project Workspace Contract as its own document
