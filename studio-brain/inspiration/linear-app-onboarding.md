@@ -8,7 +8,7 @@ source_url: "https://linear.app"
 emotional_tone: [calm, confident]
 related_principles: []
 related_dna: []
-tags: [#domain/ux, #domain/motion, #project-type/saas]
+tags: [#domain/ux, #domain/motion, #project-type/saas, #project-type/startup]
 ---
 
 ## Business Context

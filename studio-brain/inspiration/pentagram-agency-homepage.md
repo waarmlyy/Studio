@@ -8,7 +8,7 @@ source_url: "https://www.pentagram.com"
 emotional_tone: [confident, bold]
 related_principles: []
 related_dna: []
-tags: [#domain/branding, #domain/ui, #project-type/creative-agency]
+tags: [#domain/branding, #domain/ui, #project-type/creative-agency, #project-type/portfolio]
 ---
 
 ## Business Context
