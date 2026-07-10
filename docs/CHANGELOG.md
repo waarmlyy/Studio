@@ -3,6 +3,50 @@
 All notable changes to the AI Design Studio. Format loosely follows [Keep a Changelog](https://keepachangelog.com/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## v0.1.1 — Studio Core (Module 1, Frozen) — 2026-07-10
+
+Pre-freeze hardening pass, driven by an independent audit (external Staff Engineer perspective,
+full repository re-read, no defensiveness toward prior decisions). The audit found no Critical
+issues; two of its findings were addressed before freezing, everything else was kept as tracked
+Technical Debt (`PROJECT_STATUS.md`) rather than acted on, per explicit scope instruction.
+
+### Added
+
+- `_index.md` in `studio-brain/principles/`, `studio-brain/inspiration/`,
+  `studio-brain/decision-framework/criteria/`, `studio-brain/decision-framework/project-types/` —
+  lightweight markdown tables (id/title/tags/summary/when-to-use/related) so Brain reads no longer
+  require opening every note in a folder. Hand-maintained, no generator, no database, no search
+  engine.
+- `docs/PROJECT_WORKSPACE_CONTRACT.md` — canonical owner/consumers/format/validation-rules contract
+  for every `brief.md`/`concept.md` section, replacing implicit convention scattered across 7
+  reference files.
+
+### Changed
+
+- `business-consultant.md`, `discovery.md`, `strategy.md`, `creative-director.md`,
+  `idea-generation-engine.md` — Brain-read instructions now consult the relevant folder's
+  `_index.md` first and open full notes only for relevant entries, instead of scanning the whole
+  folder. `decision-framework.md` and `critical-reviewer.md` were left unchanged — their reads were
+  already targeted single-file lookups by a known name, not a filtered scan.
+
+### Fixed
+
+- Documented (without changing reference-file content) a real but harmless ordering inconsistency
+  between `SKILL.md`'s Sequencing summary and the actual dependency graph of `## Decision Framework
+  Scoring` vs. `## Critical Review Notes` — found while writing the Project Workspace Contract; see
+  that document's "Ordering note" and `DECISIONS.md` ADR-012.
+
+### Known Issues
+
+Everything the audit found beyond the two items above remains open, tracked in
+`PROJECT_STATUS.md` Technical Debt, prioritized High/Medium/Low. Notably: no tag-mirroring
+validator check, no CI, no README.md, unenforced Decision-Framework weights↔criteria-id string
+coupling, inconsistent use of structured relationship frontmatter fields, no mid-mode
+interruption/resume handling, and Module 4's subagent-Orchestrator reintegration is undesigned.
+None of these block freezing Module 1 — none were assessed as Critical.
+
+---
+
 ## v0.1.0 — Studio Core (Module 1 Complete) — 2026-07-10
 
 ### Added

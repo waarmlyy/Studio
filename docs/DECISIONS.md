@@ -6,6 +6,95 @@ Newest first.
 
 ---
 
+## ADR-012 — Centralize the Project Workspace Contract as its own document
+
+**Date:** 2026-07-10
+
+**Context:** An independent pre-freeze audit (external Staff Engineer perspective, full repository
+re-read) found that the exact section-header contract between Thinking Modes — who owns `##
+Business Context`, who consumes it, what format it must have — existed only as prose scattered
+across 7 independently-edited reference files. Nothing enforced consistency between a producer's
+stated output and a consumer's stated expectation beyond matching strings by convention; the audit
+predicted this as a real future risk (silent schema drift) once Module 3 adds four more
+producers/consumers onto the same shared files. While writing the centralized contract, a genuine
+existing inconsistency surfaced: `SKILL.md`'s Sequencing summary lists `## Decision Framework
+Scoring` before `## Critical Review Notes`, but the actual worked example and
+`critical-reviewer.md`'s own prose order them the other way. Neither file actually asserts a strict
+ordering requirement — the dependency graph shows both are independent outputs of the same Level-2
+step — so this was a real but harmless inconsistency, documented and resolved in the contract
+itself, not fixed by editing either reference file's content.
+
+**Decision:** Create `docs/PROJECT_WORKSPACE_CONTRACT.md` as the canonical, standalone contract for
+every `brief.md`/`concept.md` section: owner, consumers, required/optional, expected format,
+validation rules. Reference files keep their own restated "Output"/"Consumes"/"Produces" sections
+for self-containedness (deliberate, pre-existing redundancy — see the Skills section of the
+pre-freeze audit) — the contract document is the arbiter when they'd ever disagree.
+
+**Alternatives considered:**
+- Leave the contract implicit, relying on each reference file staying manually in sync with the
+  others (rejected — this is the exact status quo the audit flagged as a real future risk).
+- Encode the contract as a machine-checked schema (e.g., extend `validate_brain_note.py` to verify
+  producer/consumer claims across files) (deferred, not rejected — real value, but a heavier build
+  than "implement only these two improvements" scoped for this pass; tracked as future technical
+  debt in `PROJECT_STATUS.md`).
+
+**Consequences:** One clarified, previously-undocumented ordering ambiguity. No reference file
+content was changed to resolve it — the contract explains the true dependency graph instead.
+
+**Future implications:** Any reference file change that alters what it reads or writes must update
+this document in the same change. Module 3's four new thinking modes should extend this contract
+with their own sections from the start, not after the fact.
+
+---
+
+## ADR-011 — Lightweight per-folder Brain index instead of a database or search engine
+
+**Date:** 2026-07-10
+
+**Context:** The same pre-freeze audit found the single most significant scalability gap in the
+whole system: every Brain read is currently "open the whole tagged folder," verified directly in a
+live-plugin trace (`Glob` the folder, then `Read` every file individually). At 8-29 seed notes this
+is invisible; the audit predicted it becomes the dominant cost and failure mode once Module 5's
+Knowledge Extraction starts adding real notes after every completed project.
+
+**Decision:** Add one `_index.md` per Brain folder that currently has real content
+(`principles/`, `inspiration/`, `decision-framework/criteria/`, `decision-framework/project-types/`)
+— a lightweight markdown table (id, title, tags, one-line summary, when to use, related notes).
+Five reference files (`business-consultant.md`, `discovery.md`, `strategy.md`,
+`creative-director.md`, `idea-generation-engine.md`) were edited to read the relevant `_index.md`
+first and open full notes only for entries it identifies as relevant, instead of reading the whole
+folder. `decision-framework.md` and `critical-reviewer.md` were deliberately left unchanged — their
+Brain reads are already targeted single-file lookups by a name already known from prior sections
+(project type, criterion list), not a filtered scan, so an index doesn't change their behavior.
+
+**Alternatives considered:**
+- A database (SQLite, etc.) or a real search/embedding index (rejected — explicitly ruled out by
+  the user: "The architecture should continue using markdown files. No database. No search engine.
+  Only lightweight indexes." Also consistent with ADR-002's original reasoning: no dependency, full
+  git-diffability, Obsidian stays a viewer not a requirement).
+- A generator script that derives `_index.md` from the full notes automatically (deferred, not
+  rejected — would prevent index/note drift entirely, but is a heavier build than requested for
+  this pass; the hand-maintained index's drift risk is explicitly tracked as new technical debt in
+  `PROJECT_STATUS.md` rather than silently accepted).
+- Leaving the index purely documentary (not wiring it into the reference files' actual read
+  instructions) (rejected — would satisfy the letter of "introduce an indexing layer" while missing
+  its explicitly stated purpose, "to avoid reading entire folders as Studio Brain grows"; shipping
+  inert scaffolding into a foundation about to be permanently frozen was judged worse than making
+  the small, targeted edit to five files' existing Brain-read instructions).
+
+**Consequences:** Five reference files changed their Brain-read *mechanism* (index-first, then
+targeted full-note reads) without changing sequencing, responsibilities, or mode boundaries — no
+new mode, no new engine, no restructuring. All five re-passed structural validation after the edit.
+`design-dna/` and `patterns/` have no `_index.md` yet since they have no content — Idea Generation
+Engine still reads `design-dna/` directly, per its own already-documented empty-folder handling.
+
+**Future implications:** Every future Brain category seeded with real content must get its own
+`_index.md` in the same format, updated in the same change that adds the content. If a folder's
+note count and its index's claimed coverage ever diverge, the index is stale and must be fixed
+before it's trusted again — each index file states its own coverage count for exactly this reason.
+
+---
+
 ## ADR-010 — Require real live-plugin validation before merging Module 1
 
 **Date:** 2026-07-10

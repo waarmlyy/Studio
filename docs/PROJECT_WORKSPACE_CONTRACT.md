@@ -1,0 +1,241 @@
+# Project Workspace Contract
+
+The canonical, explicit contract for every section written into a client engagement's
+`project-workspace/<client-slug>/` files. This is the API between Thinking Modes — no section may
+exist only as an implicit convention inside a reference file. If you are editing a reference file
+and changing what it reads or writes, update this document in the same change; if this document
+and a reference file ever disagree, treat that as a bug to fix, not a judgment call to make
+silently in either file.
+
+Validated structurally by `scripts/validate_brain_note.py` (section presence only — see
+Validation Rules per section below for what it does *not* check).
+
+## File-Level Rules
+
+- **`brief.md`** — created by Business Consultant the first time a new `client-slug` engagement
+  starts (Orchestrator's Session Start step, `SKILL.md`). Sections are *appended*, never rewritten,
+  in the fixed order below.
+- **`concept.md`** — created by the Idea Generation Engine, the first writer in the Creative
+  Director sequence. Does not exist until Creative Director's turn begins.
+- **Resume behavior** — the Orchestrator resumes at the first mode whose output section is missing
+  from these files (`SKILL.md`, Session Start). A mode is never re-run automatically just because a
+  later mode wants to revisit it — only on explicit user request. There is currently no mechanism
+  to invalidate a downstream section when an upstream one is revised (e.g., editing `## Business
+  Context` after `## Strategic Positioning` already exists does not flag the positioning as
+  possibly stale) — tracked as technical debt, see `PROJECT_STATUS.md`.
+- **Client-slug** — a short kebab-case identifier the Orchestrator asks for if not given. No
+  collision detection or engagement-listing mechanism exists today (`ls project-workspace/` is the
+  only way to enumerate active engagements) — tracked as technical debt.
+
+## brief.md Sections
+
+### `## Business Context`
+
+- **Owner:** Business Consultant (`references/business-consultant.md`)
+- **Consumers:** Discovery (starting point, explicitly re-read), Strategy (reads full `brief.md`),
+  Critical Reviewer L1 (checked every mode) and L2 (business perspective)
+- **Required:** Yes — first section of every engagement
+- **Expected format:**
+  ```
+  ## Business Context
+  - What the business does:
+  - Who pays them and why:
+  - Primary business outcome this project must move:
+  ```
+- **Validation rules:** Never leave a field with the literal placeholder text from the template.
+  The "primary business outcome" must be a concrete, later-checkable action (per P-002), not an
+  abstract goal like "more customers" or "brand awareness."
+
+### `## Target Users`
+
+- **Owner:** Business Consultant
+- **Consumers:** Discovery (starting point), Critical Reviewer L2 (user perspective)
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Target Users
+  - Primary buyer persona:
+  - What they're worried about / what objection they arrive with:
+  - Known competitors / alternatives:
+  ```
+- **Validation rules:** Persona must be specific (a situation and worry, not a demographic label
+  like "small businesses").
+
+### `## Constraints`
+
+- **Owner:** Business Consultant
+- **Consumers:** Creative Director (Step 2, reads `## Constraints` when narrowing candidates),
+  Critical Reviewer L2 (technical feasibility perspective)
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Constraints
+  - Budget tier:
+  - Timeline:
+  - Existing brand assets:
+  - Non-negotiables:
+  ```
+- **Validation rules:** None beyond section presence and non-placeholder content.
+
+### `## Discovery Findings`
+
+- **Owner:** Discovery (`references/discovery.md`)
+- **Consumers:** Strategy (reads full `brief.md`), Creative Director / Idea Generation Engine
+  (grounding input alongside `## Strategic Positioning`), Critical Reviewer L2 (user perspective)
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Discovery Findings
+  - Trigger moment / what makes the user start looking:
+  - First-seconds trust signal:
+  - First-seconds deal-breaker:
+  - Primary objection that kills deals:
+  - Underused proof/content the client already has:
+  - Tone, in the client's own words:
+  - Open assumptions (unanswered or uncertain items):
+  ```
+- **Validation rules:** An unconfirmed answer must be recorded under "Open assumptions," not
+  invented as a confident-sounding answer — this is the one field explicitly allowed to contain
+  "unknown," every other field must have a real answer.
+
+### `## Strategic Positioning`
+
+- **Owner:** Strategy (`references/strategy.md`)
+- **Consumers:** Creative Director (Idea Generation Engine grounding, Step 2 evaluation), Critical
+  Reviewer L2 (branding, conversion perspectives)
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Strategic Positioning
+  - Positioning statement:
+  - What this project will NOT do/be:
+  - Success criteria (concrete, checkable):
+  ```
+- **Validation rules:** Positioning statement should follow the "For [target user], [business] is
+  the [category] that [distinct promise], unlike [alternative], because [reason]" shape. "What this
+  project will NOT do/be" must be a real exclusion (per P-005), not a hedge.
+
+### `## Project Type Classification`
+
+- **Owner:** Strategy
+- **Consumers:** Decision Framework Step 1 (confirms project type), which determines which
+  `decision-framework/criteria/` get scored for the rest of the engagement
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Project Type Classification
+  - Project type: <name, matching a decision-framework/project-types/*.md file>
+  - Why this classification: <one or two sentences citing the profile's own weighting>
+  ```
+- **Validation rules:** The named project type must match an actual file in
+  `decision-framework/project-types/` (see that folder's `_index.md`) — an invented or misspelled
+  project type silently breaks Decision Framework Step 1 with no error today (see
+  `PROJECT_STATUS.md` Technical Debt — this coupling is unenforced by the validator).
+
+## concept.md Sections
+
+### `## Concept Seeds`
+
+- **Owner:** Idea Generation Engine (`references/idea-generation-engine.md`)
+- **Consumers:** Creative Director Step 2 (narrows to candidates)
+- **Required:** Yes — 5-8 items
+- **Expected format:**
+  ```
+  ## Concept Seeds
+  1. <one-sentence seed> — <safe / stretch / provocative>
+  ...
+  ```
+- **Validation rules:** Must include at least one seed tagged `provocative` and at least two tagged
+  `safe` (per the Idea Generation Engine's mix requirement) — not currently checked by the
+  validator, only by the reference file's own instruction.
+
+### `## Concept Candidates`
+
+- **Owner:** Creative Director (`references/creative-director.md`, Step 2)
+- **Consumers:** Critical Reviewer L2 (runs its 7-angle review against these), Decision Framework
+  (`## Consumes`)
+- **Required:** Yes — 2-3 items
+- **Expected format:**
+  ```
+  ## Concept Candidates
+  ### Candidate A: <name>
+  <short paragraph: what it is, why it fits positioning, what it feels like>
+  ...
+  ```
+- **Validation rules:** Each candidate must compress to one sentence per P-008 before it's
+  considered ready — enforced by Creative Director Step 3's own instruction, not by the validator.
+
+### `## Critical Review Notes`
+
+- **Owner:** Critical Reviewer Level 2 (`references/critical-reviewer.md`)
+- **Consumers:** Creative Director Step 5 (`## Selected Concept`, references both this and Decision
+  Framework Scoring)
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Critical Review Notes
+  - Business perspective:
+  - User perspective:
+  - UX perspective:
+  - Branding perspective:
+  - Conversion perspective:
+  - Technical feasibility:
+  - Originality / Anti-Template check:
+  ```
+- **Validation rules:** If a candidate fails badly on originality or business fit, say so plainly
+  even if the numeric Decision Framework score doesn't fully capture it.
+- **Ordering note:** `references/critical-reviewer.md` invokes Decision Framework partway through
+  its own Level 2 process, and `references/decision-framework.md`'s own "Produces" section
+  describes its output as "consumed by Critical Reviewer Level 2 when it writes `## Critical Review
+  Notes`" — while `SKILL.md`'s Sequencing summary lists `## Decision Framework Scoring` before
+  `## Critical Review Notes`, and the one worked example (`project-workspace/acme-plumbing/`) has
+  them in the opposite file order. **Neither section actually depends on the other's content** —
+  Decision Framework's only required input is `## Concept Candidates`, and Critical Review Notes'
+  qualitative findings don't require the numeric table to exist first. Treat both as independent
+  outputs of the same Level-2 step, order-independent in the file, both required before `##
+  Selected Concept` is written. This is a real, previously undocumented inconsistency between
+  `SKILL.md`'s listing order and the actual dependency graph — found while writing this contract;
+  no reference file content was changed to resolve it, since neither file actually asserts a strict
+  ordering requirement, only a cosmetic listing-order difference.
+
+### `## Decision Framework Scoring`
+
+- **Owner:** Decision Framework (`references/decision-framework.md`), invoked by Critical Reviewer
+  Level 2
+- **Consumers:** Critical Reviewer L2 (informs its qualitative write-up), Creative Director Step 5
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Decision Framework Scoring
+  Project type: <name> (studio-brain/decision-framework/project-types/PT-<slug>.md)
+  | Criterion | Weight | Candidate A | Candidate B | Candidate C |
+  |---|---|---|---|---|
+  | <criterion> | <weight>% | <1-5> — <justification> | ... | ... |
+  | **Weighted Sum** | | **<value>** | **<value>** | **<value>** |
+  Recommendation: <candidate>, because <reasoning, not just "highest score">.
+  ```
+  Note: the `Project type: ... (studio-brain/decision-framework/project-types/PT-<slug>.md)` line
+  intentionally uses a bare path, not `${CLAUDE_PLUGIN_ROOT}` — it is copied verbatim into a
+  client-facing deliverable as human-readable citation text, not a path the model resolves (see
+  `DECISIONS.md` ADR-008).
+- **Validation rules:** Only score criteria listed in the project type's weight profile — do not
+  invent additional criteria inline, do not score one the profile omits. Weighted sum = `sum(score
+  × weight) / 100`, shown with the arithmetic, not just the final number (see the worked example in
+  `project-workspace/acme-plumbing/concept.md` for the expected level of arithmetic transparency).
+  The recommendation must state reasoning, not just cite the highest number.
+
+### `## Selected Concept`
+
+- **Owner:** Creative Director (Step 5)
+- **Consumers:** None within Module 1 (terminal deliverable) — presented to the user by `SKILL.md`
+  Ending Module 1; will become an input to Art Director once Module 3 exists.
+- **Required:** Yes — the final Module 1 deliverable
+- **Expected format:**
+  ```
+  ## Selected Concept
+  <candidate name> — <reasoning referencing both Critical Review Notes and Decision Framework Scoring>
+  ```
+- **Validation rules:** Must reference both the qualitative review and the weighted score. A close
+  second with a genuinely stronger qualitative finding may be selected over the highest numeric
+  score (Decision Framework Step 6) — but the reasoning for doing so must be stated explicitly, not
+  implied.

@@ -3,21 +3,28 @@
 Canonical live dashboard. Updated automatically after every completed module — do not let this
 drift from reality.
 
-**Last updated:** 2026-07-10 (Module 1 merge + release)
+**Last updated:** 2026-07-10 (Module 1 frozen as production baseline, post-audit)
 
 ## Current Version
 
-`v0.1.0` — "Studio Core (Module 1 Complete)", tagged on `master` at commit `9fb6767`.
+`v0.1.1` — "Studio Core (Module 1, Frozen)". `v0.1.0` was the initial merge; `v0.1.1` adds the two
+hardening changes from a pre-freeze independent audit (Brain index, Project Workspace Contract)
+and is the version actually frozen as the production foundation. See
+[`releases/v0.1.1.md`](releases/v0.1.1.md).
 
 ## Overall Progress
 
-1 of 5 planned modules complete (20%). See [`ROADMAP.md`](ROADMAP.md) for the full sequence.
+1 of 5 planned modules complete (20%), now frozen. See [`ROADMAP.md`](ROADMAP.md) for the full
+sequence.
 
 ## Completed Modules
 
-- **Module 1 — Studio Orchestrator MVP** (v0.1.0). Business Consultant → Discovery → Strategy →
-  Creative Director thinking modes, Quality Layer (Critical Reviewer L1+L2, Anti-Template check),
-  Idea Generation Engine, Decision Framework. Read-only against Studio Brain.
+- **Module 1 — Studio Orchestrator MVP** (v0.1.1, frozen). Business Consultant → Discovery →
+  Strategy → Creative Director thinking modes, Quality Layer (Critical Reviewer L1+L2,
+  Anti-Template check), Idea Generation Engine, Decision Framework. Read-only against Studio Brain.
+  Hardened post-audit with a Brain index and a centralized Project Workspace Contract before
+  freezing. No future module may silently change Module 1 behavior without updating this file,
+  `CHANGELOG.md`, `DECISIONS.md`, and `ARCHITECTURE.md`.
 
 ## Modules In Progress
 
@@ -37,7 +44,10 @@ Full detail (objective, dependencies, completion criteria, scope, architectural 
 ## Current Architecture
 
 One Orchestrator skill (`skills/studio-orchestrator/SKILL.md`) sequences thinking modes in a
-single shared-context conversation — no subagents in Module 1 by design. Full detail:
+single shared-context conversation — no subagents in Module 1 by design. Brain reads are
+index-first (see Studio Brain Status below). The contract between Thinking Modes is now an
+explicit document, not an implicit convention — see
+[`PROJECT_WORKSPACE_CONTRACT.md`](PROJECT_WORKSPACE_CONTRACT.md). Full detail:
 [`ARCHITECTURE.md`](ARCHITECTURE.md). Frozen target design: architecture spec + Brain spec (see
 `docs/superpowers/specs/`).
 
@@ -45,15 +55,20 @@ single shared-context conversation — no subagents in Module 1 by design. Full 
 
 Read-only in Module 1 (no write/promotion path until Module 5). Content:
 
-| Category | Count | Status |
-|---|---|---|
-| Manifesto | 1 (singleton) | approved |
-| Principles | 8 | approved |
-| Decision Framework Criteria | 7 | approved |
-| Decision Framework Project Types | 3 (local-service, saas, creative-agency) | approved |
-| Inspiration Reference notes | 2 (Linear.app, Pentagram) | approved |
-| Design DNA | 0 | empty by design — Module 3 prerequisite |
-| Note-type templates | 8 | experimental (correct default for blank skeletons) |
+| Category | Count | Status | Index |
+|---|---|---|---|
+| Manifesto | 1 (singleton) | approved | n/a (singleton, read in full every session) |
+| Principles | 8 | approved | `principles/_index.md` |
+| Decision Framework Criteria | 7 | approved | `decision-framework/criteria/_index.md` |
+| Decision Framework Project Types | 3 (local-service, saas, creative-agency) | approved | `decision-framework/project-types/_index.md` |
+| Inspiration Reference notes | 2 (Linear.app, Pentagram) | approved | `inspiration/_index.md` |
+| Design DNA | 0 | empty by design — Module 3 prerequisite | none yet — add one when this folder gets real content |
+| Note-type templates | 8 | experimental (correct default for blank skeletons) | n/a |
+
+Indexes are hand-maintained markdown tables (id/title/tags/summary/when-to-use/related) — no
+generator script, no database, no search engine. Five reference files read a folder's `_index.md`
+first and open full notes only for relevant entries, instead of scanning the whole folder. See
+`ARCHITECTURE.md` and `DECISIONS.md` ADR-011.
 
 ## Implemented Skills
 
@@ -78,7 +93,7 @@ hard dependency.
 
 - `scripts/validate_brain_note.py` — structural validator (frontmatter keys + required body
   sections) for every Brain note and skill reference file. Does **not** yet check tag-mirroring
-  (Brain spec §3) — see Technical Debt below.
+  (Brain spec §3) or index-coverage drift (both tracked in Technical Debt below).
 
 ## Implemented Learning Systems
 
@@ -105,18 +120,57 @@ Ends after concept selection. Art Director onward (production-ready output) is M
 - Only 3 Decision Framework project types exist (local-service, saas, creative-agency) — the list
   is meant to grow (architecture spec §7) but currently covers a narrow slice of real client types
   (e.g., no e-commerce or enterprise profile yet).
+- No mid-mode interruption/resume handling — the Orchestrator can resume *between* modes (a
+  section is either present in `brief.md`/`concept.md` or it isn't), but there is no mechanism to
+  recover an in-progress interview (e.g. Business Consultant's question 3 of 6) if the session ends
+  before that mode's section is written.
+- No real interactive human-in-the-loop run has been done end to end — both live-plugin validations
+  (v0.1.0, v0.1.1) proved the plugin discovery/dispatch/path-resolution mechanism genuinely works,
+  but both used an instruction to answer the interview questions autonomously rather than a real
+  multi-turn human conversation. The mechanical pipeline is proven; the interactive interview UX
+  with a real client is not yet.
 
 ## Technical Debt
 
+Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
+
+**High**
 - `scripts/validate_brain_note.py` does not check Brain spec §3's tag-mirroring rule. This exact
   gap caused four real defects during Module 1 (see [`DECISIONS.md`](DECISIONS.md) ADR-004), all
   caught by manual/ad hoc review instead of the validator. Should be added before Module 2 seeds
   more Brain content.
-- `docs/superpowers/plans/2026-07-09-studio-orchestrator-mvp.md` still shows bare
-  `studio-brain/`/`project-workspace/` paths throughout (pre-dates the `${CLAUDE_PLUGIN_ROOT}` fix,
-  ADR-008) — historically accurate as a planning artifact, does not need rewriting, but is not a
-  reliable reference for the final shipped path convention. Use `ARCHITECTURE.md` or the actual
-  skill files instead.
+- No CI/automated regression check for the `${CLAUDE_PLUGIN_ROOT}` path convention. Already caused
+  one Critical-severity bug (ADR-008); nothing prevents a future reference file from reintroducing
+  a bare path.
+- Studio Brain `_index.md` files are hand-maintained, not generated — they can silently drift from
+  the full notes they summarize (a note added, removed, or retagged without updating its folder's
+  index). Each index states its own coverage count specifically so drift is at least detectable by
+  inspection; no automated check exists yet. A generator script or a validator extension that
+  checks index/folder agreement was considered during the pre-freeze audit and deliberately
+  deferred as a heavier build than the requested scope — tracked here, not silently accepted.
+
+**Medium**
+- Decision Framework's `weights:` keys (in Project Type Profile frontmatter) must exactly match a
+  Criterion Definition's `id` minus the `C-` prefix — an unenforced string convention. A typo or a
+  new criterion added without a matching weights key silently fails to score, with no error.
+- Structured relationship frontmatter fields (`related`, `related_principles`, `related_dna`) are
+  inconsistently populated — some principles cross-link each other, but both Inspiration notes ship
+  with empty `related_principles`/`related_dna` despite their body prose containing real wikilinks
+  to specific principles. Machine traversal of relationships (vs. reading prose or using Obsidian's
+  UI) is weaker than it should be as a result.
+- No mid-mode interruption/resume handling (see Known Limitations above).
+- No documented, repeatable procedure for live-testing the plugin (`claude --plugin-dir ...`) — the
+  methodology that caught ADR-008's bug exists only in `DECISIONS.md` prose and conversation
+  history, not as a runnable doc future module authors can follow themselves.
+
+**Low**
+- ID-scheme is intentionally non-uniform across note types per Brain spec §4 (Principle/Design
+  DNA/Criterion get short IDs, others use wikilink-by-title) — documented, not accidental, but real
+  onboarding friction for a new contributor.
+- No repository README.md exists at all — confirmed absent during the pre-freeze audit. A new
+  engineer's usual first stop isn't there.
+- No collision detection or listing mechanism for `client-slug` (`ls project-workspace/` is the
+  only way to enumerate active engagements) — minor at today's single-user scale.
 
 ## Open Questions
 
@@ -130,9 +184,19 @@ evaluate against):
 
 ## Architectural Risks
 
-- **Tag-mirroring debt (above)** could compound as Brain content grows across Module 2+ if not
-  addressed in the validator soon — each new note type/seed content batch is another chance to
-  repeat the same defect class.
+- **Brain retrieval at scale.** The index (this freeze's hardening) buys real headroom over "read
+  the whole folder," but it is not itself infinitely scalable — a hand-maintained table with
+  thousands of rows has its own limits, and nothing automatically keeps it in sync with the notes
+  it summarizes. Revisit before Module 5's Knowledge Extraction starts adding real notes at volume.
+- **Module 4's subagent-Orchestrator reintegration is undesigned.** Frontend Engineer (Module 4) is
+  a subagent by roadmap design — isolated context, single final answer — which is exactly the
+  failure mode architecture §3 says motivated the whole "one Orchestrator, not 8 agents" decision
+  in the first place. No protocol exists yet for how a subagent's output gets critiqued by the same
+  continuous, self-questioning conversation the rest of the system depends on. Design this
+  explicitly before Module 4 implementation starts, not during it.
+- **Tag-mirroring debt** could compound as Brain content grows across Module 2+ if not addressed in
+  the validator soon — each new note type/seed content batch is another chance to repeat the same
+  defect class.
 - **Design DNA seeding is manual and unverified in practice** — Module 3 depends on the user
   actually doing this seeding well; no tooling exists yet to check the seeded notes for quality
   before Art Director starts consuming them.
@@ -144,33 +208,42 @@ evaluate against):
 
 Start Module 2 (Website Audit) — no blockers, and it's the first module to introduce a subagent,
 validating that pattern before Module 3/4 depend on it more heavily. **Do not start without
-explicit user approval** — Module 1 is the production baseline; per project instruction, wait for
-sign-off before beginning the next module.
+explicit user approval** — Module 1 is now the frozen production baseline; per project
+instruction, wait for sign-off before beginning the next module.
 
 ## Current Active Branch
 
-`master` (Module 1 fully merged, feature branch `module-1-studio-orchestrator` and its worktree
-pending cleanup per the finishing-a-development-branch workflow).
+`master` (Module 1 fully merged and frozen; feature branch `module-1-studio-orchestrator` and its
+worktree already cleaned up).
 
 ## Current Milestone
 
-v0.1.0 shipped. Next milestone: Module 2 kickoff (not yet started).
+v0.1.1 shipped, Module 1 frozen as the production foundation. Next milestone: Module 2 kickoff (not
+yet started, awaiting approval).
 
 ## Last Architectural Decisions
 
-See [`DECISIONS.md`](DECISIONS.md) for full ADRs. Most recent: ADR-010 (require real live-plugin
-validation before merging any module) and ADR-008 (`${CLAUDE_PLUGIN_ROOT}` path convention).
+See [`DECISIONS.md`](DECISIONS.md) for full ADRs. Most recent: ADR-012 (centralize the Project
+Workspace Contract), ADR-011 (lightweight per-folder Brain index, markdown only — no database, no
+search engine), ADR-010 (require real live-plugin validation before merging any module).
 
 ## Recent Changes
 
-- Fixed missing `#status/approved` tag on both Inspiration notes, found during post-merge
-  validation on `master` (commit `9fb6767`).
-- Fast-forward merged `module-1-studio-orchestrator` into `master` (24 commits).
-- Tagged `v0.1.0`.
+- Independent pre-freeze audit (external Staff Engineer perspective) of the full repository —
+  found no Critical issues, several real High/Medium technical debt items (see above), and two
+  findings the user chose to address before freezing: Brain retrieval scalability and the
+  implicit Project Workspace Contract.
+- Added `_index.md` to `principles/`, `inspiration/`, `decision-framework/criteria/`,
+  `decision-framework/project-types/`; wired 5 reference files to read the index first.
+- Added `docs/PROJECT_WORKSPACE_CONTRACT.md` as the canonical section-ownership contract; found and
+  documented (without code changes) a real but harmless ordering inconsistency between `SKILL.md`
+  and the actual Critical-Review-Notes/Decision-Framework-Scoring dependency graph.
+- Tagged `v0.1.1`; Module 1 frozen as the production foundation.
 
 ## Changelog Summary
 
 v0.1.0: Module 1 shipped in full — orchestrator, 4 thinking modes, Quality Layer, Idea Generation
 Engine, Decision Framework, Studio Brain seed content, structural validator, worked example. Two
 path-resolution/output-template bugs and four tag-mirroring bugs found and fixed pre- and
-post-merge. Full detail: [`CHANGELOG.md`](CHANGELOG.md).
+post-merge. v0.1.1: post-audit hardening — Brain index, centralized Project Workspace Contract —
+then frozen. Full detail: [`CHANGELOG.md`](CHANGELOG.md).

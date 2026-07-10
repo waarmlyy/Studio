@@ -24,11 +24,11 @@ ai-design-studio/                          (Claude Code plugin, .claude-plugin/p
 │           └── decision-framework.md      (evaluative engine, invoked by Critical Reviewer L2)
 ├── studio-brain/                          (Obsidian-compatible vault; curated, read-only in Module 1)
 │   ├── manifesto.md                       (singleton — studio identity/philosophy)
-│   ├── principles/                        (8 seed notes)
+│   ├── principles/                        (8 seed notes + _index.md)
 │   ├── decision-framework/
-│   │   ├── criteria/                      (7 seed notes)
-│   │   └── project-types/                 (3 seed notes: local-service, saas, creative-agency)
-│   ├── inspiration/                       (2 seed notes — research library)
+│   │   ├── criteria/                      (7 seed notes + _index.md)
+│   │   └── project-types/                 (3 seed notes: local-service, saas, creative-agency + _index.md)
+│   ├── inspiration/                       (2 seed notes — research library + _index.md)
 │   └── _templates/                        (8 blank skeletons, one per note type)
 ├── project-workspace/                     (ephemeral, per client)
 │   └── acme-plumbing/                     (canonical worked example — brief.md + concept.md)
@@ -61,6 +61,25 @@ All Brain and project-workspace paths inside skill content are prefixed with
 `${CLAUDE_PLUGIN_ROOT}` — required because Claude Code resolves bare relative paths against the
 individual skill's own directory, not the plugin root (discovered via live plugin testing before
 v0.1.0 shipped; see [`DECISIONS.md`](DECISIONS.md) ADR-008).
+
+**Brain reads are index-first, not folder scans.** Every Brain folder with real content
+(`principles/`, `inspiration/`, `decision-framework/criteria/`, `decision-framework/project-types/`)
+has a hand-maintained `_index.md` — a lightweight table (id/title/tags/summary/when-to-use/related)
+a mode reads first to decide which full notes are actually relevant, instead of opening every note
+in the folder. Modes open a full note only for entries the index says are relevant. `_index.md`
+files are plain markdown, hand-authored (no generator script, no database, no search engine — see
+[`DECISIONS.md`](DECISIONS.md) ADR-011); they are derived from the full notes and can drift stale,
+which is tracked as known risk in `PROJECT_STATUS.md`. New Brain categories seeded with real
+content (e.g. Design DNA in Module 3) should get their own `_index.md` at that time, following the
+same format. Decision Framework's own reads (`decision-framework.md`) are unaffected — they're
+already targeted single-file lookups by a name already known from `## Project Type Classification`
+or the weight profile, not a filtered scan, so an index doesn't change their behavior.
+
+**The Project Workspace Contract is a standalone document, not an implicit convention.**
+[`PROJECT_WORKSPACE_CONTRACT.md`](PROJECT_WORKSPACE_CONTRACT.md) defines every section written into
+`brief.md`/`concept.md` — owner, consumers, required/optional, expected format, validation rules.
+This is the API between Thinking Modes; update it in the same change as any reference file edit
+that changes what it reads or writes (see [`DECISIONS.md`](DECISIONS.md) ADR-012).
 
 ## Not yet implemented
 
