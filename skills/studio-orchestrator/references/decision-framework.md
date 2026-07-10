@@ -29,7 +29,7 @@ Written into `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`,
 ```
 ## Decision Framework Scoring
 
-Project type: <name> (${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/PT-<slug>.md)
+Project type: <name> (studio-brain/decision-framework/project-types/PT-<slug>.md)
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
