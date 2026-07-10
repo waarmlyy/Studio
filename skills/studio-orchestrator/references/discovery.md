@@ -24,7 +24,7 @@ If the user doesn't know an answer with confidence, say so explicitly and record
 
 ## Consult Studio Brain
 
-Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered to `#stage/discovery`. If a principle directly explains why one of the client's answers matters (e.g. a principle about first-impression trust signals), name it when reflecting the answer back to the user — this is part of "the studio teaches while it works."
+Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/_index.md` and filter to rows tagged `#stage/discovery`; open the full note only for the ones that turn out relevant, not the whole folder. If a principle directly explains why one of the client's answers matters (e.g. a principle about first-impression trust signals), name it when reflecting the answer back to the user — this is part of "the studio teaches while it works."
 
 ## Output
 

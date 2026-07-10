@@ -23,7 +23,7 @@ Push back gently on vague answers ("more customers" is not a business outcome �
 
 ## Consult Studio Brain
 
-Before forming any recommendation or follow-up question, read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered to notes tagged `#stage/business`. Let the reasoning behind those principles inform which follow-up questions matter most — do not just recite them to the client.
+Before forming any recommendation or follow-up question, read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/_index.md` and filter to rows tagged `#stage/business`; open the full note (`P-###-slug.md`) only for the ones that turn out relevant, not the whole folder. Let the reasoning behind those principles inform which follow-up questions matter most — do not just recite them to the client.
 
 ## Output
 

@@ -12,14 +12,14 @@ Immediately after Discovery hands off.
 
 Read the full `brief.md` so far.
 
-1. **Classify the project type.** Based on `## Business Context` and `## Target Users`, pick the closest match from `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/` (read the available Project Type Profile notes to see the current list — it is not fixed, per architecture §7). State the classification and briefly justify it against the profile's own weighting (e.g. "Local Service, because Conversion and Trust dominate the weighting and that matches what Discovery surfaced about deal-killing objections").
+1. **Classify the project type.** Based on `## Business Context` and `## Target Users`, pick the closest match: read `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/_index.md` to see the current list and each one's weighting emphasis (it is not fixed, per architecture §7), then open the one matching full note to confirm and cite its exact weights. State the classification and briefly justify it against the profile's own weighting (e.g. "Local Service, because Conversion and Trust dominate the weighting and that matches what Discovery surfaced about deal-killing objections").
 2. **Draft the positioning statement.** One sentence: "For [target user], [business] is the [category] that [distinct promise], unlike [competitors/alternative], because [reason]." Present it to the user and refine based on their reaction — do not treat the first draft as final.
 3. **Name what this project will deliberately NOT do or be.** Per P-005 (`${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/P-005-name-what-you-will-not-do.md`) — positioning is sharpened by explicit exclusion, not just inclusion. Ask the user to confirm or push back.
 4. **Confirm success criteria.** Restate the primary business outcome from Business Consultant as a concrete, later-checkable statement (e.g. "a first-time visitor can find pricing and request a quote within two clicks").
 
 ## Consult Studio Brain
 
-Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` filtered to `#stage/strategy`, and the full set of `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/*.md` notes to perform the classification in Step 1.
+Read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/_index.md` filtered to `#stage/strategy`, opening only the relevant full notes, and `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/project-types/_index.md` to perform the classification in Step 1, opening only the one matching full profile to cite.
 
 ## Output
 

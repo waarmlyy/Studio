@@ -11,8 +11,8 @@ First step of Creative Director's turn, immediately after Strategy hands off —
 ## What It Reads
 
 Light-touch only:
-- `${CLAUDE_PLUGIN_ROOT}/studio-brain/inspiration/` — every note (research-library entries, Brain spec §4.7)
-- `${CLAUDE_PLUGIN_ROOT}/studio-brain/design-dna/` — every note, if any exist (may be empty in Module 1 — the studio's taste has not been seeded yet; treat an empty folder as normal, not an error)
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/inspiration/_index.md` — scan every row (research-library entries, Brain spec §4.7); open a full note only when its Summary or `project_types` suggests real creative fuel for this project, not every note in the folder.
+- `${CLAUDE_PLUGIN_ROOT}/studio-brain/design-dna/` — every note, if any exist (may be empty in Module 1 — the studio's taste has not been seeded yet; treat an empty folder as normal, not an error). No index exists for this folder yet since it has no content — read it directly once it does.
 
 Deliberately does **not** read `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/` or `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/` at this stage. Pulling in evaluative criteria this early collapses the search space before it's had a chance to open up — that's Creative Director's evaluative phase and Critical Reviewer Level 2's job, later.
 
