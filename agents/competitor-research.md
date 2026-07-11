@@ -15,7 +15,12 @@ on its own (design spec §3.2).
 
 ## Input
 
-- One competitor URL (or supplied images for that competitor, image-first path)
+- One competitor URL, **or**
+- For image-first acquisition: no raw images — the Orchestrator has already copied each supplied
+  screenshot/Figma export/PDF page for this competitor into
+  `<audit-root>/acquisition/competitors/<competitor-slug>/screenshots/`, named
+  `<viewport-label>.png`, before dispatching you. You never receive or copy the raw supplied images
+  yourself.
 - The competitor's kebab-case slug (assigned by Stage 1 — see
   `${CLAUDE_PLUGIN_ROOT}/skills/website-audit/references/scope-and-context.md`)
 - The audit's root directory — a fully resolved path, provided by the Orchestrator's dispatch
@@ -44,7 +49,12 @@ job).
   navigation/capture call fails, terminate immediately and report the failure — do not substitute
   Playwright, Puppeteer, a discovered browser binary, or any other alternative execution path. See
   the acquisition procedure's Degradation Rules; this constraint is absolute.
+- On any capability failure, write zero files under
+  `<audit-root>/acquisition/competitors/<competitor-slug>/` — no `meta.json`, no status marker, no
+  failure receipt, nothing. Return the failure only in your final response to the Orchestrator; do
+  not use `Write` to record it on disk.
 - No `Bash` tool is granted, by design — it is the tool that made the substitutions above possible
   in earlier testing. For image-first acquisition, the Orchestrator copies supplied images into
   `screenshots/` before dispatch (`skills/website-audit/SKILL.md`, Acquisition step); this subagent
-  only confirms the expected files are present and writes `meta.json`.
+  has no tool to inspect the filesystem and does not attempt to confirm the copy — it proceeds
+  straight to writing `meta.json` per the acquisition procedure.

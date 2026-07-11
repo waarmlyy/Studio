@@ -60,9 +60,10 @@ Given supplied screenshots, a Figma export, or a PDF instead of a live URL:
 2. **You do not copy the supplied images yourself — you have no file-copy tool, by design.** The
    Orchestrator places each supplied image into `screenshots/`, named `<viewport-label>.png`,
    before dispatching you (resolving any unclear image-to-viewport mapping with the user directly;
-   see `skills/website-audit/SKILL.md`'s Acquisition step). Confirm `screenshots/` contains the
-   expected files for the viewports you were told to expect; if a file is missing, that is a
-   capability failure — follow Degradation Rules below, do not attempt to produce it yourself.
+   see `skills/website-audit/SKILL.md`'s Acquisition step). You have no tool to inspect the
+   filesystem, so do not attempt to confirm `screenshots/`'s contents — proceed directly to Step 3.
+   Whether the expected files actually landed is checked downstream, by the Orchestrator's own copy
+   step and by `scripts/validate_website_audit.py`, not by you.
 3. Write `meta.json` (see below) with `unavailable_fields: ["dom", "computed-styles",
    "accessibility-tree", "performance", "network", "console"]` — only `screenshots/` and
    `meta.json` exist for image-first acquisition. Do not create `dom.html`,
@@ -88,14 +89,18 @@ Write exactly (design spec §3.5):
 
 - Screenshots, a Figma export, or a PDF supplied → Image-First Acquisition, always. Never attempt a
   live crawl of a URL when the user explicitly supplied images instead.
-- Image-First Acquisition, an expected file under `screenshots/` is missing at Step 2 → the same
-  fail-fast rule applies: terminate immediately and report which file is missing. Do not attempt to
-  create, approximate, or work around it yourself — you have no file-copy tool, and that is
-  intentional (see Constraints in `website-audit-crawler.md`/`competitor-research.md`).
 - A URL supplied, the required `mcp__plugin_ai-design-studio_chrome-devtools__*` browser tooling is
   unavailable, or navigation fails → **terminate immediately** and report the failure up to the
   calling Orchestrator stage (design spec §3.3, §7), stating plainly which capability is missing or
-  what navigation error occurred. Do not write a partial or fabricated `acquisition/` folder.
+  what navigation error occurred.
+- **On any capability failure, write zero files.** This is absolute, not a judgment call: no
+  `meta.json`, no status marker, no failure receipt, no placeholder, no partial bundle artifact of
+  any kind under `acquisition/<target|competitors/slug>/` — not even one that honestly labels
+  itself as failed. The only valid output on failure is the error report returned directly to the
+  calling Orchestrator in your final response; nothing is written to disk. A capability failure and
+  a successful acquisition are the only two outcomes, and the difference between them must be
+  visible from the presence or absence of the entire directory's contents, not from a status field
+  inside a file that shouldn't exist.
 - **Never substitute a different implementation for the missing capability.** This is absolute, not
   a judgment call: no Playwright, no Puppeteer, no `chromium`/`google-chrome`/any other browser
   binary discovered on the machine, no Bash-based probing for an alternative browser automation

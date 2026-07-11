@@ -51,9 +51,11 @@ Run in strict order — no parallelism between stages, matching Module 1's seque
    `.../acquisition/competitors/<slug>/screenshots/`), named `<viewport-label>.png` per the
    viewport table in `agents/references/acquisition-procedure.md`; if the mapping between a
    supplied image and a viewport is unclear, ask the user directly rather than guessing — the
-   dispatched subagent cannot ask. The subagent then confirms the expected files are present and
-   writes `meta.json`; it does not copy files itself (it has no file-copy tool, by design — see
-   `agents/website-audit-crawler.md`'s Constraints).
+   dispatched subagent cannot ask. The subagent has no tool to inspect the filesystem and does not
+   attempt to confirm the copy — it proceeds straight to writing `meta.json` (it never copies files
+   itself; it has no file-copy tool, by design — see `agents/website-audit-crawler.md`'s
+   Constraints). Whether the copy actually landed correctly is checked by
+   `scripts/validate_website_audit.py`, not by the subagent.
 3. **Stage 2 — Evidence Review** (`references/evidence-review.md`) → reads `acquisition/`, produces
    the `OBS-###` observation list.
 4. **Stage 3 — Synthesis & Recommendations** (`references/synthesis-and-recommendations.md`) →
