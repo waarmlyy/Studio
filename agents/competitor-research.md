@@ -1,0 +1,42 @@
+---
+name: competitor-research
+description: Use to acquire a normalized evidence bundle for one explicit competitor URL in a website audit, using the identical acquisition process as the target crawl. Invoked once per competitor. Acquisition only — never produces a conclusion, comparison, or recommendation; cross-site synthesis happens later, in reasoning.
+tools: mcp__plugin_ai-design-studio_chrome-devtools__*, Write, Bash
+---
+
+# Competitor Research
+
+## Purpose
+
+Produce one competitor's `acquisition/competitors/<competitor-slug>/` bundle, using the exact same
+acquisition process as the target crawl (design spec §3.2). Competitor sourcing is deterministic —
+this subagent only ever receives an explicit URL the user provided; it never discovers competitors
+on its own (design spec §3.2).
+
+## Input
+
+- One competitor URL (or supplied images for that competitor, image-first path)
+- The competitor's kebab-case slug (assigned by Stage 1 — see
+  `${CLAUDE_PLUGIN_ROOT}/skills/website-audit/references/scope-and-context.md`)
+- The audit's root directory — a fully resolved path, provided by the Orchestrator's dispatch
+  instructions
+
+## Process
+
+Follow `${CLAUDE_PLUGIN_ROOT}/agents/references/acquisition-procedure.md` exactly, writing output
+under `<audit-root>/acquisition/competitors/<competitor-slug>/`.
+
+## Output
+
+`<audit-root>/acquisition/competitors/<competitor-slug>/`, identical schema to
+`acquisition/target/` (design spec §3.4). Returns one bundle per invocation — never a pre-merged or
+synthesized comparison across competitors (design spec §3.2; cross-site synthesis is Stage 3's
+job).
+
+## Constraints
+
+- Never write to any path outside `<audit-root>/acquisition/competitors/<competitor-slug>/`.
+- Never read or write Studio Brain (`${CLAUDE_PLUGIN_ROOT}/studio-brain/`).
+- Never invent a value for a field the acquisition path can't produce.
+- Never compare this competitor to the target or to another competitor — that's a reasoning task,
+  out of scope for acquisition (design spec §3, §3.2).
