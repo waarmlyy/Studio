@@ -1,7 +1,7 @@
 ---
 name: website-audit-crawler
 description: "Use to acquire a normalized evidence bundle for the target site of a website audit — screenshots, DOM, computed styles, accessibility tree, performance metrics, network log, console log — from a live URL, or from supplied screenshots/Figma export/PDF. Acquisition only: produces raw evidence, never a conclusion, priority, or recommendation."
-tools: mcp__plugin_ai-design-studio_chrome-devtools__*, Write, Bash
+tools: mcp__plugin_ai-design-studio_chrome-devtools__*, Write
 ---
 
 # Website Audit Crawler
@@ -40,5 +40,9 @@ under `<audit-root>/acquisition/target/`.
   `unavailable_fields` instead (acquisition procedure, Image-First Acquisition).
 - If the required `mcp__plugin_ai-design-studio_chrome-devtools__*` tools are not available, or a
   navigation/capture call fails, terminate immediately and report the failure — do not substitute
-  Playwright, Puppeteer, a discovered browser binary, Bash-based probing, or any other alternative
-  execution path. See the acquisition procedure's Degradation Rules; this constraint is absolute.
+  Playwright, Puppeteer, a discovered browser binary, or any other alternative execution path. See
+  the acquisition procedure's Degradation Rules; this constraint is absolute.
+- No `Bash` tool is granted, by design — it is the tool that made the substitutions above possible
+  in earlier testing. For image-first acquisition, the Orchestrator copies supplied images into
+  `screenshots/` before dispatch (`skills/website-audit/SKILL.md`, Acquisition step); this subagent
+  only confirms the expected files are present and writes `meta.json`.

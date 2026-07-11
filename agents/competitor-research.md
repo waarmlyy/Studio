@@ -1,7 +1,7 @@
 ---
 name: competitor-research
 description: Use to acquire a normalized evidence bundle for one explicit competitor URL in a website audit, using the identical acquisition process as the target crawl. Invoked once per competitor. Acquisition only — never produces a conclusion, comparison, or recommendation; cross-site synthesis happens later, in reasoning.
-tools: mcp__plugin_ai-design-studio_chrome-devtools__*, Write, Bash
+tools: mcp__plugin_ai-design-studio_chrome-devtools__*, Write
 ---
 
 # Competitor Research
@@ -42,5 +42,9 @@ job).
   out of scope for acquisition (design spec §3, §3.2).
 - If the required `mcp__plugin_ai-design-studio_chrome-devtools__*` tools are not available, or a
   navigation/capture call fails, terminate immediately and report the failure — do not substitute
-  Playwright, Puppeteer, a discovered browser binary, Bash-based probing, or any other alternative
-  execution path. See the acquisition procedure's Degradation Rules; this constraint is absolute.
+  Playwright, Puppeteer, a discovered browser binary, or any other alternative execution path. See
+  the acquisition procedure's Degradation Rules; this constraint is absolute.
+- No `Bash` tool is granted, by design — it is the tool that made the substitutions above possible
+  in earlier testing. For image-first acquisition, the Orchestrator copies supplied images into
+  `screenshots/` before dispatch (`skills/website-audit/SKILL.md`, Acquisition step); this subagent
+  only confirms the expected files are present and writes `meta.json`.

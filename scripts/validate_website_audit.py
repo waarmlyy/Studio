@@ -140,7 +140,7 @@ def parse_recommendation_refs(recommendations_section, errors):
         referenced_ids.update(re.findall(r"OBS-\d{3}", line))
 
     for heading in REQUIRED_PRIORITY_HEADINGS:
-        if heading not in recommendations_section:
+        if not re.search(rf"^{re.escape(heading)}\s*$", recommendations_section, re.MULTILINE):
             errors.append(f"report.md: Recommendations is missing the required '{heading}' heading")
 
     for finding in re.split(r"^#### ", recommendations_section, flags=re.MULTILINE)[1:]:
@@ -159,11 +159,11 @@ def validate_report(audit_dir, errors):
     with open(report_path, "r", encoding="utf-8") as f:
         text = f.read()
 
+    sections = split_sections(text)
     for section in REQUIRED_REPORT_SECTIONS:
-        if section not in text:
+        if section[3:].strip() not in sections:
             errors.append(f"report.md missing required section '{section}'")
 
-    sections = split_sections(text)
     scope = sections.get("Scope & Context", "")
     observations = sections.get("Observations", "")
     recommendations = sections.get("Recommendations", "")

@@ -138,8 +138,11 @@ Ends after concept selection. Art Director onward (production-ready output) is M
   but both used an instruction to answer the interview questions autonomously rather than a real
   multi-turn human conversation. The mechanical pipeline is proven; the interactive interview UX
   with a real client is not yet.
-- **Plugin-bundled MCP server name collision with manually-configured servers of the same name.**
-  Claude Code deduplicates MCP servers by name across sources (user/global, project, plugin) and
+- **Plugin-bundled MCP server name collision with manually-configured servers of the same name**
+  (discovered and resolved on the `module-2-website-audit` feature branch during Module 2
+  development, prior to merge — recorded here as a standing environment condition, not an open
+  Module 2 defect). Claude Code deduplicates MCP servers by name across sources (user/global,
+  project, plugin) and
   silently suppresses a plugin-bundled server when a manually-configured server of the identical
   name exists anywhere in the resolving user's config — confirmed via `--debug mcp` on Module 2's
   `chrome-devtools` server during Task 14 live validation: `Suppressing plugin MCP server

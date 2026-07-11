@@ -37,13 +37,23 @@ Run in strict order — no parallelism between stages, matching Module 1's seque
    competitors are in scope, dispatch `competitor-research` once per competitor (sequentially or in
    parallel — no reasoning dependency between them), each writing
    `acquisition/competitors/<slug>/`. Do not proceed to Stage 2 until every dispatched subagent has
-   finished. **Always dispatch via subagent (the Agent tool) — never call any
-   `mcp__plugin_ai-design-studio_chrome-devtools__*` tool directly in this conversation**, even
-   though the bundled MCP server's tools are technically reachable from the main session too.
-   Acquisition is offloaded to subagents specifically to keep raw screenshots/DOM/network/console
-   dumps out of the Orchestrator's shared context and to allow competitor crawls to run in parallel
-   (ROADMAP.md, Module 2 architectural impact) — calling the browser tools inline here would defeat
-   both reasons.
+   finished. **Always dispatch via subagent (the Agent tool) — never call any Browser Acquisition
+   Capability tool directly in this conversation**, even if the underlying MCP server's tools are
+   technically reachable from the main session too. This document intentionally never names the
+   concrete v1 tool prefix — that detail belongs solely to the acquisition subagents' own `tools:`
+   frontmatter and `agents/references/acquisition-procedure.md` (design spec §3.3: the Orchestrator
+   consumes only the acquisition schema, never the backend). Acquisition is offloaded to subagents
+   specifically to keep raw screenshots/DOM/network/console dumps out of the Orchestrator's shared
+   context and to allow competitor crawls to run in parallel (ROADMAP.md, Module 2 architectural
+   impact) — calling the browser tools inline here would defeat both reasons.
+   For **image-first acquisition** (screenshots/Figma export/PDF supplied instead of a URL): before
+   dispatching, copy each supplied image into `<audit-root>/acquisition/target/screenshots/` (or
+   `.../acquisition/competitors/<slug>/screenshots/`), named `<viewport-label>.png` per the
+   viewport table in `agents/references/acquisition-procedure.md`; if the mapping between a
+   supplied image and a viewport is unclear, ask the user directly rather than guessing — the
+   dispatched subagent cannot ask. The subagent then confirms the expected files are present and
+   writes `meta.json`; it does not copy files itself (it has no file-copy tool, by design — see
+   `agents/website-audit-crawler.md`'s Constraints).
 3. **Stage 2 — Evidence Review** (`references/evidence-review.md`) → reads `acquisition/`, produces
    the `OBS-###` observation list.
 4. **Stage 3 — Synthesis & Recommendations** (`references/synthesis-and-recommendations.md`) →
@@ -58,16 +68,16 @@ Run in strict order — no parallelism between stages, matching Module 1's seque
 - **Unreachable site, or URL-only input with no browser backend available** — the Acquisition step
   fails early with a clear message. Never produce a partial or fabricated audit.
 - **`website-audit-crawler` or `competitor-research` returns a capability failure** (it could not
-  find its required `mcp__plugin_ai-design-studio_chrome-devtools__*` tools, or a navigation/capture
-  call failed) — acquisition authority belongs exclusively to these dedicated subagents. On such a
-  report, the Orchestrator must immediately terminate the audit run and surface the failure to the
-  user unchanged, with no further action. This is absolute:
+  find its required Browser Acquisition Capability tools — the concrete tool prefix is defined only
+  in the subagent's own `tools:` frontmatter, never here — or a navigation/capture call failed) —
+  acquisition authority belongs exclusively to these dedicated subagents. On such a report, the
+  Orchestrator must immediately terminate the audit run and surface the failure to the user
+  unchanged, with no further action. This is absolute:
   - Never make another acquisition attempt of any kind.
   - Never dispatch a different subagent (a generic agent, a different `subagent_type`, or anything
     other than `website-audit-crawler`/`competitor-research`) to retry acquisition with different
     tools or instructions.
-  - Never call any browser/MCP tool directly from this conversation, under any tool name — not just
-    the plugin-namespaced one this document already forbids elsewhere.
+  - Never call any browser/MCP tool directly from this conversation, under any tool name.
   - Never probe for, or fall back to, an alternative MCP server or browser automation implementation
     found under a different name or prefix.
   - Never rewrite, reinterpret, or work around the acquisition contract to produce partial evidence.
