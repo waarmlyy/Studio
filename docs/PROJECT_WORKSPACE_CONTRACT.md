@@ -239,3 +239,110 @@ Validation Rules per section below for what it does *not* check).
   second with a genuinely stronger qualitative finding may be selected over the highest numeric
   score (Decision Framework Step 6) — but the reasoning for doing so must be stated explicitly, not
   implied.
+
+## File-Level Rules — report.md
+
+- **`report.md`** — new in Module 2 (Website Audit design spec §6). Created entirely by Stage 4
+  (Report Assembly), in one pass, once Stages 1–3 have completed within the same conversation.
+  Unlike `brief.md`/`concept.md`, earlier stages do not append their sections incrementally — Stage
+  1–3 output lives only in the shared conversation context until Stage 4 assembles the whole file.
+  `report.md` is never edited in place once written; a later re-run of the same audit creates a new
+  `<audit-id>` folder instead (Module 2 design spec §5).
+
+## report.md Sections
+
+### `## Executive Summary`
+
+- **Owner:** Stage 4 (Report Assembly)
+- **Consumers:** The user (final deliverable), presented first even though written last.
+- **Required:** Yes
+- **Expected format:** short prose — headline finding, overall state, top 3–5 priorities by name.
+  No fixed sub-bullets; this is the one `report.md` section that stays free-form prose.
+- **Validation rules:** None beyond section presence — content quality is a Stage 4 judgment call,
+  not structurally checkable.
+
+### `## Scope & Context`
+
+- **Owner:** Stage 1 (Scope & Context)
+- **Consumers:** Stage 2 (reads target/competitor identity), Stage 4 (assembly), the validator
+  (`scripts/validate_website_audit.py`, cross-checks `Competitors included:` against `##
+  Observations`'s `### Competitor: <name>` subsections)
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Scope & Context
+  - Entry point: Standalone | Engagement
+  - Target: <URL, or source type and description for image-first>
+  - Project type: <name>
+  - Audit scope: Full | Narrowed — <description if narrowed>
+  - Competitors included: <comma-separated display names> | None
+  ```
+- **Validation rules:** `Competitors included:` must be the literal string `None` when no
+  competitor is in scope, or a comma-separated list of the exact display names used as
+  `### Competitor: <name>` subsection headers in `## Observations` — every name on one side must
+  have a match on the other (checked by the validator).
+
+### `## Observations`
+
+- **Owner:** Stage 2 (Evidence Review)
+- **Consumers:** Stage 3 (maps observations to principles/recommendations), the validator (OBS-ID
+  and source-path cross-checks)
+- **Required:** Yes
+- **Expected format:** one subsection per site — `### Target`, then `### Competitor: <name>` per
+  competitor, in the order listed in `## Scope & Context`. Each observation is a single bullet:
+  ```
+  ## Observations
+
+  ### Target
+  - **OBS-001**: <objective description of what was observed, no judgment or priority language>
+    - Source: `target/screenshots/mobile-375.png`
+
+  ### Competitor: <name>
+  - **OBS-004**: <observation>
+    - Source: `competitors/<slug>/accessibility-tree.json`
+  ```
+  IDs are sequential (`OBS-001`, `OBS-002`, ...), unique across the whole report, target first then
+  competitors in listed order (Module 2 design spec §4). The `Source:` line cites one or more
+  acquisition paths as backtick-quoted strings relative to `acquisition/` (comma-separated if more
+  than one, e.g. `` `target/screenshots/mobile-375.png`, `target/accessibility-tree.json` ``). An
+  observation with no traceable source is not written down.
+- **Validation rules:** Every `Source:` path must exist under this audit run's `acquisition/`
+  (checked by the validator). Observations only — no priority, recommendation, or "should fix"
+  language; that belongs entirely to `## Recommendations`.
+
+### `## Recommendations`
+
+- **Owner:** Stage 3 (Synthesis & Recommendations)
+- **Consumers:** The user (primary deliverable, alongside `## Executive Summary`), the validator
+  (`Based on:` OBS-ID cross-check, `Confidence:` value check)
+- **Required:** Yes
+- **Expected format:** grouped under exactly four `### ` priority headings, in this order:
+  `### Critical`, `### High`, `### Medium`, `### Low` (a priority with no findings still gets its
+  heading, immediately followed by `None.`). Each finding is a `#### <title>` block:
+  ```
+  ## Recommendations
+
+  ### Critical
+  #### <finding title>
+  - What's wrong: <...>
+  - Why: <...>
+  - User impact: <...>
+  - Business impact: <...>
+  - How to fix: <...>
+  - Principle(s): [[P-XXX-slug]]
+  - Based on: OBS-001, OBS-004
+  - Confidence: High
+
+  ### High
+  None.
+
+  ### Medium
+  ...
+
+  ### Low
+  ...
+  ```
+- **Validation rules:** Every `Based on:` ID must exist in `## Observations` (checked by the
+  validator). `Confidence:` must be exactly `High`, `Medium`, or `Low` (Module 2 design spec §4) —
+  every finding requires both a `Based on:` and a `Confidence:` line, checked by the validator.
+  Confidence and priority are independent axes (design spec §4) — do not infer one from the other.
