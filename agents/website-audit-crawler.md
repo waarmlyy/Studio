@@ -1,6 +1,6 @@
 ---
 name: website-audit-crawler
-description: Use to acquire a normalized evidence bundle for the target site of a website audit — screenshots, DOM, computed styles, accessibility tree, performance metrics, network log, console log — from a live URL, or from supplied screenshots/Figma export/PDF. Acquisition only: produces raw evidence, never a conclusion, priority, or recommendation.
+description: "Use to acquire a normalized evidence bundle for the target site of a website audit — screenshots, DOM, computed styles, accessibility tree, performance metrics, network log, console log — from a live URL, or from supplied screenshots/Figma export/PDF. Acquisition only: produces raw evidence, never a conclusion, priority, or recommendation."
 tools: mcp__plugin_ai-design-studio_chrome-devtools__*, Write, Bash
 ---
 
