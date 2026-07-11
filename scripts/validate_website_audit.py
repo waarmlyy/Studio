@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 
 SUPPORTED_SCHEMA_VERSION = "1.0"
@@ -81,6 +82,121 @@ def validate_acquisition(audit_dir, errors):
                 validate_site_bundle(site_dir, f"competitors/{slug}", errors)
 
 
+REQUIRED_REPORT_SECTIONS = ["## Executive Summary", "## Scope & Context", "## Observations", "## Recommendations"]
+
+
+def split_sections(body):
+    sections = {}
+    current = None
+    buf = []
+    for line in body.splitlines():
+        if line.startswith("## "):
+            if current is not None:
+                sections[current] = "\n".join(buf)
+            current = line[3:].strip()
+            buf = []
+        else:
+            buf.append(line)
+    if current is not None:
+        sections[current] = "\n".join(buf)
+    return sections
+
+
+def parse_competitors_included(scope_section):
+    m = re.search(r"^- Competitors included:\s*(.+)$", scope_section, re.MULTILINE)
+    if not m:
+        return None
+    value = m.group(1).strip()
+    if value.lower() == "none":
+        return []
+    return [c.strip() for c in value.split(",") if c.strip()]
+
+
+def parse_observation_ids_and_sources(observations_section):
+    ids = set()
+    sources = []
+    for line in observations_section.splitlines():
+        stripped = line.strip()
+        m = re.match(r"^-\s+\*\*(OBS-\d{3})\*\*:", stripped)
+        if m:
+            ids.add(m.group(1))
+        m = re.match(r"^-\s+Source:\s*(.+)$", stripped)
+        if m:
+            sources.extend(re.findall(r"`([^`]+)`", m.group(1)))
+    return ids, sources
+
+
+def parse_competitor_subsections(observations_section):
+    return [
+        m.group(1).strip()
+        for m in re.finditer(r"^###\s+Competitor:\s*(.+)$", observations_section, re.MULTILINE)
+    ]
+
+
+def parse_recommendation_refs(recommendations_section, errors):
+    referenced_ids = set()
+    for line in re.findall(r"^-\s+Based on:\s*(.+)$", recommendations_section, re.MULTILINE):
+        referenced_ids.update(re.findall(r"OBS-\d{3}", line))
+
+    priority_blocks = re.split(r"^### (Critical|High|Medium|Low)$", recommendations_section, flags=re.MULTILINE)
+    for i in range(1, len(priority_blocks), 2):
+        block = priority_blocks[i + 1]
+        for finding in re.split(r"^#### ", block, flags=re.MULTILINE)[1:]:
+            if not re.search(r"^- Confidence:\s*(High|Medium|Low)\s*$", finding, re.MULTILINE):
+                errors.append("report.md: a Recommendations finding is missing a valid 'Confidence:' line")
+            if not re.search(r"^- Based on:\s*OBS-\d{3}", finding, re.MULTILINE):
+                errors.append("report.md: a Recommendations finding is missing a 'Based on:' line")
+    return referenced_ids
+
+
+def validate_report(audit_dir, errors):
+    report_path = os.path.join(audit_dir, "report.md")
+    if not os.path.isfile(report_path):
+        errors.append("report.md missing")
+        return
+    with open(report_path, "r", encoding="utf-8") as f:
+        text = f.read()
+
+    for section in REQUIRED_REPORT_SECTIONS:
+        if section not in text:
+            errors.append(f"report.md missing required section '{section}'")
+
+    sections = split_sections(text)
+    scope = sections.get("Scope & Context", "")
+    observations = sections.get("Observations", "")
+    recommendations = sections.get("Recommendations", "")
+
+    competitors_included = parse_competitors_included(scope)
+    if competitors_included is None:
+        errors.append("report.md '## Scope & Context' missing a 'Competitors included:' line")
+        competitors_included = []
+
+    obs_ids, sources = parse_observation_ids_and_sources(observations)
+    competitor_subsections = parse_competitor_subsections(observations)
+
+    for name in competitors_included:
+        if name not in competitor_subsections:
+            errors.append(
+                f"report.md: competitor '{name}' listed in Scope & Context has no matching "
+                f"'### Competitor: {name}' subsection in Observations"
+            )
+    for name in competitor_subsections:
+        if name not in competitors_included:
+            errors.append(
+                f"report.md: '### Competitor: {name}' subsection in Observations has no matching "
+                f"entry in Scope & Context's Competitors included"
+            )
+
+    for path in sources:
+        if not os.path.exists(os.path.join(audit_dir, "acquisition", path)):
+            errors.append(f"report.md: observation cites source 'acquisition/{path}' which does not exist")
+
+    referenced_ids = parse_recommendation_refs(recommendations, errors)
+    for oid in referenced_ids:
+        if oid not in obs_ids:
+            errors.append(f"report.md: Recommendations cites '{oid}' which is not defined in Observations")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("audit_dir", help="path to project-workspace/<slug>/audits/<audit-id>/")
@@ -88,6 +204,7 @@ def main():
 
     errors = []
     validate_acquisition(args.audit_dir, errors)
+    validate_report(args.audit_dir, errors)
 
     if errors:
         print(f"FAIL: {args.audit_dir}")
