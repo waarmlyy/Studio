@@ -148,9 +148,10 @@ marked *(optional)* are the ones image-first acquisition cannot produce — see 
   "backend": "chrome-devtools-mcp | claude-in-chrome | playwright | image-based",
   "created_at": "ISO 8601 timestamp",
   "viewports": ["desktop-1440", "tablet-768", "mobile-375"],
-  "unavailable_fields": ["dom", "performance", "network", "console"]
+  "unavailable_fields": ["dom", "computed-styles", "accessibility-tree", "performance", "network", "console"]
 }
 ```
+For image-first acquisition, `unavailable_fields` lists all six non-screenshot fields, not just four — `computed-styles.json` and `accessibility-tree.json` require live DOM/CSSOM access a flat image cannot provide, the same reasoning already applied to `dom.html`/`performance.json`/`network.json`/`console.json`. Found and corrected during Module 2 plan-writing (this section's example previously listed only four fields, an internal inconsistency with §3's acquisition-is-observation-only, never-fabricated rule) — only `screenshots/` and `meta.json` exist for image-first acquisition.
 `schema_version` is bumped whenever a breaking change is made to any schema in this section — it
 lets Stage 2 refuse or adapt to acquisition bundles from an older or newer Crawler version instead
 of assuming today's shape forever. `backend` records which Browser Acquisition Capability backend
