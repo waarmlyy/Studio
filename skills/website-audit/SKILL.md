@@ -57,6 +57,23 @@ Run in strict order — no parallelism between stages, matching Module 1's seque
 
 - **Unreachable site, or URL-only input with no browser backend available** — the Acquisition step
   fails early with a clear message. Never produce a partial or fabricated audit.
+- **`website-audit-crawler` or `competitor-research` returns a capability failure** (it could not
+  find its required `mcp__plugin_ai-design-studio_chrome-devtools__*` tools, or a navigation/capture
+  call failed) — acquisition authority belongs exclusively to these dedicated subagents. On such a
+  report, the Orchestrator must immediately terminate the audit run and surface the failure to the
+  user unchanged, with no further action. This is absolute:
+  - Never make another acquisition attempt of any kind.
+  - Never dispatch a different subagent (a generic agent, a different `subagent_type`, or anything
+    other than `website-audit-crawler`/`competitor-research`) to retry acquisition with different
+    tools or instructions.
+  - Never call any browser/MCP tool directly from this conversation, under any tool name — not just
+    the plugin-namespaced one this document already forbids elsewhere.
+  - Never probe for, or fall back to, an alternative MCP server or browser automation implementation
+    found under a different name or prefix.
+  - Never rewrite, reinterpret, or work around the acquisition contract to produce partial evidence.
+  A capability failure ends the audit run. Introducing any fallback or alternative acquisition path
+  is an explicit architectural change for a future version of this plugin, never a runtime recovery
+  decision made in the moment.
 - **Competitor comparison in scope but no URLs provided** — Stage 1 asks the user; never guesses or
   auto-discovers.
 - **Partial acquisition bundle** (e.g. image-first input missing DOM/computed-styles/accessibility-

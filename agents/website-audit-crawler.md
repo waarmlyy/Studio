@@ -38,3 +38,7 @@ under `<audit-root>/acquisition/target/`.
   interpretation layer (design spec §3).
 - Never invent a value for a field the acquisition path can't produce — leave it out and flag it in
   `unavailable_fields` instead (acquisition procedure, Image-First Acquisition).
+- If the required `mcp__plugin_ai-design-studio_chrome-devtools__*` tools are not available, or a
+  navigation/capture call fails, terminate immediately and report the failure — do not substitute
+  Playwright, Puppeteer, a discovered browser binary, Bash-based probing, or any other alternative
+  execution path. See the acquisition procedure's Degradation Rules; this constraint is absolute.

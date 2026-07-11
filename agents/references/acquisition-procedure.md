@@ -26,6 +26,10 @@ accessibility-tree's "primary viewport"):
 
 Given a target or competitor URL:
 
+0. **Capability check, before anything else.** Confirm at least one
+   `mcp__plugin_ai-design-studio_chrome-devtools__*` tool is actually available to you. If none is
+   available, stop immediately — do not proceed to step 1, do not attempt any other tool or
+   technique. See Degradation Rules below for exactly what "stop" means.
 1. Navigate to the URL.
 2. For each viewport in the table above, in order: resize/emulate to that viewport, capture a
    screenshot, save it as `screenshots/<viewport-label>.png`.
@@ -81,6 +85,17 @@ Write exactly (design spec §3.5):
 
 - Screenshots, a Figma export, or a PDF supplied → Image-First Acquisition, always. Never attempt a
   live crawl of a URL when the user explicitly supplied images instead.
-- A URL supplied, browser tooling unavailable or navigation fails → do not silently fall back to a
-  partial or fabricated bundle. Stop and report the failure up to the calling Orchestrator stage
-  (design spec §3.3, §7) rather than writing an incomplete `acquisition/` folder.
+- A URL supplied, the required `mcp__plugin_ai-design-studio_chrome-devtools__*` browser tooling is
+  unavailable, or navigation fails → **terminate immediately** and report the failure up to the
+  calling Orchestrator stage (design spec §3.3, §7), stating plainly which capability is missing or
+  what navigation error occurred. Do not write a partial or fabricated `acquisition/` folder.
+- **Never substitute a different implementation for the missing capability.** This is absolute, not
+  a judgment call: no Playwright, no Puppeteer, no `chromium`/`google-chrome`/any other browser
+  binary discovered on the machine, no Bash-based probing for an alternative browser automation
+  path, and no other improvised technique — regardless of whether it would technically produce
+  schema-valid output. The Browser Acquisition Capability is v1-locked to
+  `mcp__plugin_ai-design-studio_chrome-devtools__*` tools only; a different backend is only
+  legitimate if a future version of this document explicitly names it as a supported acquisition
+  path. Producing evidence through an undocumented execution path is worse than producing no
+  evidence at all — failing fast and loudly is the correct, expected behavior when the required
+  capability is missing, not a fallback of last resort.
