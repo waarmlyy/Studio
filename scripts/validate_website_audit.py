@@ -83,6 +83,7 @@ def validate_acquisition(audit_dir, errors):
 
 
 REQUIRED_REPORT_SECTIONS = ["## Executive Summary", "## Scope & Context", "## Observations", "## Recommendations"]
+REQUIRED_PRIORITY_HEADINGS = ["### Critical", "### High", "### Medium", "### Low"]
 
 
 def split_sections(body):
@@ -103,7 +104,7 @@ def split_sections(body):
 
 
 def parse_competitors_included(scope_section):
-    m = re.search(r"^- Competitors included:\s*(.+)$", scope_section, re.MULTILINE)
+    m = re.search(r"^-\s+Competitors included:\s*(.+)$", scope_section, re.MULTILINE)
     if not m:
         return None
     value = m.group(1).strip()
@@ -138,14 +139,15 @@ def parse_recommendation_refs(recommendations_section, errors):
     for line in re.findall(r"^-\s+Based on:\s*(.+)$", recommendations_section, re.MULTILINE):
         referenced_ids.update(re.findall(r"OBS-\d{3}", line))
 
-    priority_blocks = re.split(r"^### (Critical|High|Medium|Low)$", recommendations_section, flags=re.MULTILINE)
-    for i in range(1, len(priority_blocks), 2):
-        block = priority_blocks[i + 1]
-        for finding in re.split(r"^#### ", block, flags=re.MULTILINE)[1:]:
-            if not re.search(r"^- Confidence:\s*(High|Medium|Low)\s*$", finding, re.MULTILINE):
-                errors.append("report.md: a Recommendations finding is missing a valid 'Confidence:' line")
-            if not re.search(r"^- Based on:\s*OBS-\d{3}", finding, re.MULTILINE):
-                errors.append("report.md: a Recommendations finding is missing a 'Based on:' line")
+    for heading in REQUIRED_PRIORITY_HEADINGS:
+        if heading not in recommendations_section:
+            errors.append(f"report.md: Recommendations is missing the required '{heading}' heading")
+
+    for finding in re.split(r"^#### ", recommendations_section, flags=re.MULTILINE)[1:]:
+        if not re.search(r"^- Confidence:\s*(High|Medium|Low)\s*$", finding, re.MULTILINE):
+            errors.append("report.md: a Recommendations finding is missing a valid 'Confidence:' line")
+        if not re.search(r"^- Based on:\s*OBS-\d{3}", finding, re.MULTILINE):
+            errors.append("report.md: a Recommendations finding is missing a 'Based on:' line")
     return referenced_ids
 
 

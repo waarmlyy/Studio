@@ -280,7 +280,9 @@ Validation Rules per section below for what it does *not* check).
 - **Validation rules:** `Competitors included:` must be the literal string `None` when no
   competitor is in scope, or a comma-separated list of the exact display names used as
   `### Competitor: <name>` subsection headers in `## Observations` — every name on one side must
-  have a match on the other (checked by the validator).
+  have a match on the other (checked by the validator). Display names must not contain commas,
+  since the list itself is comma-separated — if a competitor's real name has one, use a short
+  comma-free form consistently in both this line and its `### Competitor:` subsection heading.
 
 ### `## Observations`
 
