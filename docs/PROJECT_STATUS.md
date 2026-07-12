@@ -138,6 +138,24 @@ Ends after concept selection. Art Director onward (production-ready output) is M
   but both used an instruction to answer the interview questions autonomously rather than a real
   multi-turn human conversation. The mechanical pipeline is proven; the interactive interview UX
   with a real client is not yet.
+- **Plugin-bundled MCP server name collision with manually-configured servers of the same name**
+  (discovered and resolved on the `module-2-website-audit` feature branch during Module 2
+  development, prior to merge — recorded here as a standing environment condition, not an open
+  Module 2 defect). Claude Code deduplicates MCP servers by name across sources (user/global,
+  project, plugin) and
+  silently suppresses a plugin-bundled server when a manually-configured server of the identical
+  name exists anywhere in the resolving user's config — confirmed via `--debug mcp` on Module 2's
+  `chrome-devtools` server during Task 14 live validation: `Suppressing plugin MCP server
+  "plugin:ai-design-studio:chrome-devtools": duplicates manually-configured "chrome-devtools"`.
+  `--strict-mcp-config` does not avoid this — the suppression happens before source filtering. This
+  is an environment-specific condition (a given machine's own global `~/.claude.json` happening to
+  already define a same-named server), not a defect in this plugin's own `.mcp.json`, and is not
+  fixable from within the plugin's repo — a plugin author has no way to namespace around a
+  collision with an as-yet-unknown user's pre-existing manual config. On an affected machine, the
+  plugin's own bundled server never registers, so any agent scoped to
+  `mcp__plugin_ai-design-studio_chrome-devtools__*` tools has zero matching tools available; per
+  Module 2's Degradation Rules (`agents/references/acquisition-procedure.md`) the correct behavior
+  is to fail fast with a clear error, not substitute an alternative implementation.
 
 ## Technical Debt
 
