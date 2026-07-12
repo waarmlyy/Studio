@@ -72,17 +72,27 @@ Run in strict order — no parallelism between stages, matching Module 1's seque
 - **`website-audit-crawler` or `competitor-research` returns a capability failure** (it could not
   find its required Browser Acquisition Capability tools — the concrete tool prefix is defined only
   in the subagent's own `tools:` frontmatter, never here — or a navigation/capture call failed) —
-  acquisition authority belongs exclusively to these dedicated subagents. On such a report, the
-  Orchestrator must immediately terminate the audit run and surface the failure to the user
-  unchanged, with no further action. This is absolute:
-  - Never make another acquisition attempt of any kind.
-  - Never dispatch a different subagent (a generic agent, a different `subagent_type`, or anything
-    other than `website-audit-crawler`/`competitor-research`) to retry acquisition with different
-    tools or instructions.
-  - Never call any browser/MCP tool directly from this conversation, under any tool name.
-  - Never probe for, or fall back to, an alternative MCP server or browser automation implementation
-    found under a different name or prefix.
-  - Never rewrite, reinterpret, or work around the acquisition contract to produce partial evidence.
+  acquisition authority belongs exclusively to these dedicated subagents, and **the subagent's
+  report is the final word on whether acquisition succeeded.** The Orchestrator does not have a
+  second opinion here. On such a report, the Orchestrator's responsibility is limited to exactly
+  three things, in order:
+  1. Receive the subagent's result.
+  2. Surface the error to the user, unchanged.
+  3. Terminate the workflow.
+  Nothing else happens between steps 1 and 3. This is absolute — the Orchestrator must not:
+  - Invoke any browser or MCP tool directly, under any tool name, for any reason — including to
+    "just check" whether the failure is real. A failed or missing tool call of your own does not
+    make the subagent's report more or less true; it only spends a turn you should not be taking.
+  - Attempt to verify, diagnose, or investigate the failure itself. The subagent already did that
+    and already reported the result — do not second-guess it or re-derive it independently.
+  - Probe for, or fall back to, an alternative MCP server, tool name/prefix, or browser automation
+    implementation.
+  - Make another acquisition attempt of any kind, or perform any recovery or acquisition logic
+    outside the dedicated acquisition subagents.
+  - Dispatch a different subagent (a generic agent, a different `subagent_type`, or anything other
+    than `website-audit-crawler`/`competitor-research`) to retry acquisition with different tools or
+    instructions.
+  - Rewrite, reinterpret, or work around the acquisition contract to produce partial evidence.
   A capability failure ends the audit run. Introducing any fallback or alternative acquisition path
   is an explicit architectural change for a future version of this plugin, never a runtime recovery
   decision made in the moment.
