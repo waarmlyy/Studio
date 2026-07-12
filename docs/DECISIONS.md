@@ -10,6 +10,77 @@ Newest first.
 
 ---
 
+## ADR-014 — Subagent tool calls are interleaved in `--output-format json` traces; attribute by position, not presence
+
+**Date:** 2026-07-12
+
+**Context:** During Module 2's Task 14 live validation (real `claude --plugin-dir` runs, per
+ADR-010), a browser/MCP tool call (`mcp__plugin_ai-design-studio_chrome-devtools__navigate`) was
+observed in a session's `--output-format json` trace immediately after an `Agent` dispatch to
+`website-audit-crawler`. This was read as the Orchestrator itself calling a browser tool directly —
+a real architecture violation, since `skills/website-audit/SKILL.md` explicitly forbids exactly
+that. The finding was raised with the project owner and led to a defensive hardening commit
+(`de9a2fb`, "Make subagent capability-failure reports final; forbid Orchestrator self-check")
+strengthening the Orchestrator's Error Handling contract.
+
+A subsequent live run reproduced what looked like the same pattern
+(`mcp__plugin_ai-design-studio_chrome-devtools__get_accessibility_tree`, called with a probe-style
+argument immediately after another `Agent` dispatch). Closer inspection this time — checking the
+call's array index relative to the enclosing `Agent` tool_use and its own tool_result, and cross-
+referencing the dispatched subagent's own `usage.tool_uses` count and the first-person wording of
+its final report — showed the call was positioned *strictly between* the `Agent` dispatch and the
+`Agent`'s own tool_result, the subagent's reported `tool_uses` count was exactly 1 (matching this
+one call), and the subagent's own final report narrated the call in the first person as its own
+Step 0 capability check. This is not ambiguous once checked this way: `claude --plugin-dir ...
+--output-format json --verbose` interleaves a dispatched subagent's own tool calls into the same
+flat event array as the parent (Orchestrator) conversation's — a subagent's activity is not
+segregated into a separate stream, and a tool call's mere presence in the array says nothing about
+which conversation made it.
+
+Since the original evidence for the trace read the same way both times, and the first instance's
+raw JSON was already overwritten by the second live run before this was caught, the original
+finding cannot be re-verified directly. Given the structural pattern is identical and now
+understood, the original finding is judged, on the balance of evidence, to have most likely been
+this same misattribution — the crawler's own Step 0 probe, not an Orchestrator violation.
+
+**Decision:** Record the corrected interpretation here rather than silently editing prior commits
+or the record of what was found and why. Commit `de9a2fb` is kept as-is — its value was never
+contingent on the original diagnosis being correct. The Orchestrator being forbidden from
+independently verifying, diagnosing, or probing after a subagent's capability-failure report is a
+sound defensive invariant on its own merits (the subagent's report is the sole source of truth for
+acquisition outcomes, structurally, not just because a bug once made that necessary) — it is
+retained as a defense-in-depth architectural rule, not as the fix for a confirmed defect. Going
+forward, before attributing any tool call in a `--output-format json` trace to the Orchestrator
+rather than a dispatched subagent, check: (1) its array index relative to the enclosing `Agent`
+tool_use and that `Agent` call's own tool_result — a call strictly between the two belongs to the
+subagent; (2) the subagent's own `usage.tool_uses` count in its `Agent` tool_result, which should
+match the number of such interleaved calls; (3) whether the subagent's own final report narrates
+that exact call in the first person.
+
+**Alternatives considered:**
+- Revert or amend commit `de9a2fb` since its triggering diagnosis turned out to be unconfirmed —
+  rejected. Git history is not rewritten to erase a since-corrected reasoning trail (this document
+  exists specifically to preserve that trail), and the commit's actual content is independently
+  correct regardless of why it was first proposed.
+- Leave the mis-diagnosis unrecorded now that the "bug" is understood not to have been real —
+  rejected. A future contributor re-reading `.superpowers/sdd/progress.md` or this branch's commit
+  log deserves the accurate reasoning, not an implied defect that was never confirmed. Process
+  correctness is tracked the same way code correctness is.
+
+**Consequences:** No code or architecture files required any change as a result of this
+correction — only the reasoning trail (this ADR, and `.superpowers/sdd/progress.md`'s Task 14
+section) needed updating. `de9a2fb` remains a valid, retained commit under its corrected
+justification.
+
+**Future implications:** Every future module's live-validation work (`claude --plugin-dir`
+sessions, per ADR-010) must apply the three-point check above before attributing a trace event to
+the Orchestrator versus a dispatched subagent. This is especially load-bearing for any future
+finding that would trigger an architecture-violation report to the project owner — a mis-attributed
+finding costs real review time and can motivate unnecessary hardening, as it did here (harmlessly,
+in this instance, but not guaranteed to be harmless in general).
+
+---
+
 ## ADR-013 — Post-freeze change policy: evidence-driven, not idea-driven
 
 **Date:** 2026-07-10
