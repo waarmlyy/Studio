@@ -3,14 +3,14 @@
 Canonical live dashboard. Updated automatically after every completed module — do not let this
 drift from reality.
 
-**Last updated:** 2026-07-10 (Module 1 frozen as production baseline, post-audit)
+**Last updated:** 2026-07-12 (Module 2 merged and frozen)
 
 ## Current Version
 
-`v0.1.1` — "Studio Core (Module 1, Frozen)". `v0.1.0` was the initial merge; `v0.1.1` adds the two
-hardening changes from a pre-freeze independent audit (Brain index, Project Workspace Contract)
-and is the version actually frozen as the production foundation. See
-[`releases/v0.1.1.md`](releases/v0.1.1.md).
+`v0.2.0` — "Website Audit (Module 2)". `v0.1.1` was Module 1's frozen production foundation;
+`v0.2.0` adds Module 2 (two acquisition subagents, a 4-stage reasoning skill, the `report.md`
+contract) on top of it, unchanged. See [`releases/v0.2.0.md`](releases/v0.2.0.md) (and
+[`releases/v0.1.1.md`](releases/v0.1.1.md) for Module 1's freeze).
 
 ## Change Policy (in effect since the freeze)
 
@@ -23,8 +23,7 @@ and the change must be recorded as its own ADR. Default: preserve stability. See
 
 ## Overall Progress
 
-1 of 5 planned modules complete (20%), now frozen. See [`ROADMAP.md`](ROADMAP.md) for the full
-sequence.
+2 of 5 planned modules complete (40%). See [`ROADMAP.md`](ROADMAP.md) for the full sequence.
 
 ## Completed Modules
 
@@ -34,16 +33,25 @@ sequence.
   Hardened post-audit with a Brain index and a centralized Project Workspace Contract before
   freezing. No future module may silently change Module 1 behavior without updating this file,
   `CHANGELOG.md`, `DECISIONS.md`, and `ARCHITECTURE.md`.
+- **Module 2 — Website Audit** (v0.2.0, merged [PR #1](https://github.com/waarmlyy/Studio/pull/1)).
+  Two acquisition subagents (`website-audit-crawler`, `competitor-research`) — the system's first
+  subagents — feeding a 4-stage reasoning skill (`skills/website-audit/`) that produces a
+  prioritized, evidence-cited `report.md`. First MCP integration (bundled `chrome-devtools`, behind
+  a documented, swappable Browser Acquisition Capability abstraction). Zero changes to Module 1.
+  Built via subagent-driven development, an independent whole-branch review, 8 rounds of real
+  live-plugin validation that found and closed two genuine architecture gaps, and a second
+  independent PR review after merge-readiness. See [`DECISIONS.md`](DECISIONS.md) ADR-014 and
+  [`releases/v0.2.0.md`](releases/v0.2.0.md) for the full account.
 
 ## Modules In Progress
 
-None. Module 2 has not started — see "Next Recommended Step" below.
+None.
 
 ## Planned Modules
 
-- **Module 2 — Website Audit.** Blocked on: nothing (ready to start when approved).
 - **Module 3 — Art Director / UX Architect / Visual Director / Production Planner.** Blocked on:
-  manual Design DNA seeding (real prerequisite, not automatic).
+  manual Design DNA seeding (real prerequisite, not automatic). **Not yet approved to start** —
+  awaiting explicit user go-ahead (see "Next Recommended Step" below).
 - **Module 4 — Frontend Engineer + QA Subagents.** Blocked on: Module 3.
 - **Module 5 — Studio Brain Learning Loop.** Blocked on: ≥1 real completed project via Modules 1-4.
 
@@ -56,7 +64,10 @@ One Orchestrator skill (`skills/studio-orchestrator/SKILL.md`) sequences thinkin
 single shared-context conversation — no subagents in Module 1 by design. Brain reads are
 index-first (see Studio Brain Status below). The contract between Thinking Modes is now an
 explicit document, not an implicit convention — see
-[`PROJECT_WORKSPACE_CONTRACT.md`](PROJECT_WORKSPACE_CONTRACT.md). Full detail:
+[`PROJECT_WORKSPACE_CONTRACT.md`](PROJECT_WORKSPACE_CONTRACT.md), which now also owns `report.md`'s
+contract (Module 2). Module 2 adds a second skill (`skills/website-audit/`) and the system's first
+subagents, behind an explicit acquisition/reasoning boundary — see `ARCHITECTURE.md`'s "Core
+mechanisms" for the pattern every future subagent-adding module should follow. Full detail:
 [`ARCHITECTURE.md`](ARCHITECTURE.md). Frozen target design: architecture spec + Brain spec (see
 `docs/superpowers/specs/`).
 
@@ -81,28 +92,44 @@ first and open full notes only for relevant entries, instead of scanning the who
 
 ## Implemented Skills
 
-- `studio-orchestrator` — the only skill. 1 `SKILL.md` + 7 reference files.
+- `studio-orchestrator` — Module 1. 1 `SKILL.md` + 7 reference files.
+- `website-audit` — Module 2. 1 `SKILL.md` + 4 stage reference files.
 
 ## Implemented Thinking Modes
 
 Business Consultant, Discovery, Strategy, Creative Director (4 of 8 in the full architecture — Art
-Director, UX Architect, Visual Director, Production Planner are Module 3).
+Director, UX Architect, Visual Director, Production Planner are Module 3). Website Audit's 4 stages
+(Scope & Context, Evidence Review, Synthesis & Recommendations, Report Assembly) are a separate
+reasoning pipeline, not additional thinking modes in the Orchestrator's sequence.
 
 ## Implemented Subagents
 
-None. Module 1's architecture has zero subagents by design (ADR-001) — first subagent arrives in
-Module 2 (`website-audit-crawler`, `competitor-research`).
+Two, both Module 2, both acquisition-only (never interpret evidence):
+- `website-audit-crawler` — target site acquisition.
+- `competitor-research` — one explicit, user-supplied competitor URL per invocation; never
+  discovers competitors on its own.
+
+Module 1's architecture has zero subagents by design (ADR-001) — these are the first in the
+system, and the pattern they established (observation-only subagent + absolute fail-fast
+Degradation Rules, see `ARCHITECTURE.md`) is now the template for any future subagent.
 
 ## Implemented MCP Integrations
 
-None. Figma MCP and 21st.dev/Magic MCP are planned for Module 3/4, invoked when useful, never a
-hard dependency.
+One: `chrome-devtools` (bundled via `.mcp.json`), used exclusively by the two Module 2 acquisition
+subagents. Scoped narrowly behind the Browser Acquisition Capability abstraction (design spec
+§3.3) — the reasoning layer and Orchestrator dispatch logic never reference the backend name.
+Figma MCP and 21st.dev/Magic MCP remain planned for Module 3/4, invoked when useful, never a hard
+dependency.
 
 ## Implemented Validators
 
 - `scripts/validate_brain_note.py` — structural validator (frontmatter keys + required body
   sections) for every Brain note and skill reference file. Does **not** yet check tag-mirroring
   (Brain spec §3) or index-coverage drift (both tracked in Technical Debt below).
+- `scripts/validate_website_audit.py` — Module 2. Structural validator for an acquisition bundle
+  (`meta.json` schema, required/flagged-unavailable files, at least one viewport captured) and
+  `report.md` (required sections, `OBS-###` uniqueness, `Source:` path existence, competitor
+  cross-references, priority-heading presence, `Based on:`/`Confidence:` per finding).
 
 ## Implemented Learning Systems
 
@@ -118,10 +145,27 @@ Business Consultant → Discovery → Strategy → Creative Director
 ```
 Ends after concept selection. Art Director onward (production-ready output) is Module 3+.
 
+## Current Website Audit Pipeline
+
+A separate, parallel skill — not part of the Orchestrator's sequence above, and not gated by it:
+
+```
+Scope & Context → Acquisition (website-audit-crawler [+ competitor-research per competitor])
+                → Evidence Review → Synthesis & Recommendations → Report Assembly
+```
+Acquisition is mechanical dispatch (owned by the Orchestrator, not a reasoning stage). Ends at a
+written `report.md`; no finding is auto-promoted into Studio Brain (that path is Module 5).
+
 ## Known Limitations
 
-- No subagents — every thinking mode runs in the same shared conversation thread; nothing heavy or
-  parallelizable has been offloaded yet (correct for Module 1's scope, not a defect).
+- Module 1's Orchestrator still runs every thinking mode in the same shared conversation thread —
+  no subagents there, by design (ADR-001, unaffected by Module 2 adding subagents elsewhere).
+- A full green-path live run of Module 2's Live-URL acquisition path (real `chrome-devtools`
+  evidence against a real remote site, not the local test fixture or the image-first path) has not
+  been exercised — this development machine's MCP server name collision (below) makes that path
+  correctly fail fast instead. The image-first path was independently verified fully green, live.
+  Worth a real run on an unaffected machine before Module 4 depends on this acquisition pattern
+  further.
 - `studio-brain/design-dna/` is empty — Creative Director/Idea Generation Engine handle this
   gracefully (verified live), but Module 3 cannot start producing real artistic direction until
   it's manually seeded.
@@ -164,8 +208,9 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
 **High**
 - `scripts/validate_brain_note.py` does not check Brain spec §3's tag-mirroring rule. This exact
   gap caused four real defects during Module 1 (see [`DECISIONS.md`](DECISIONS.md) ADR-004), all
-  caught by manual/ad hoc review instead of the validator. Should be added before Module 2 seeds
-  more Brain content.
+  caught by manual/ad hoc review instead of the validator. Module 2 did not seed any Brain content
+  (read-only by design, design spec §5), so this gap is still latent, not yet re-triggered — should
+  be added before any future module (Module 5's Knowledge Extraction, most directly) seeds more.
 - No CI/automated regression check for the `${CLAUDE_PLUGIN_ROOT}` path convention. Already caused
   one Critical-severity bug (ADR-008); nothing prevents a future reference file from reintroducing
   a bare path.
@@ -177,6 +222,20 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
   deferred as a heavier build than the requested scope — tracked here, not silently accepted.
 
 **Medium**
+- `skills/website-audit/SKILL.md` has one `agents/references/acquisition-procedure.md` citation
+  (in the image-first copy-step instruction) without the `${CLAUDE_PLUGIN_ROOT}` prefix that the
+  Module 2 implementation plan's Global Constraint #17 technically requires. Consistent with actual
+  precedent in Module 1's own frozen `SKILL.md` (inline `docs/...` citations are also unprefixed
+  there), but it's still the exact bug class ADR-008 fixed once already — found in the second
+  independent PR review, not acted on pre-merge since it deviates from written policy but matches
+  real precedent; worth a decision (prefix it, or amend Global Constraint #17's wording) before
+  Module 3 adds more cross-file citations of this shape.
+- `agents/website-audit-crawler.md` and `agents/competitor-research.md`'s `## Constraints`
+  sections restate the same safety-critical invariants (no `Bash`, write-zero-files-on-failure, no
+  backend substitution) near-verbatim rather than referencing one shared source (the invariants are
+  also stated once in `agents/references/acquisition-procedure.md`'s Degradation Rules). Defensible
+  belt-and-suspenders duplication, but a future edit to these rules must be mirrored across all
+  three locations by hand — found in the second independent PR review.
 - Decision Framework's `weights:` keys (in Project Type Profile frontmatter) must exactly match a
   Criterion Definition's `id` minus the `C-` prefix — an unenforced string convention. A typo or a
   new criterion added without a matching weights key silently fails to score, with no error.
@@ -201,13 +260,20 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
 
 ## Open Questions
 
-Carried forward from architecture spec §14, none resolved by Module 1 (no real usage yet to
-evaluate against):
+Carried forward from architecture spec §14, plus two real ones Module 2 surfaced:
 
 - Should thinking modes ever run in parallel instead of strictly sequential?
 - Is 5-8 the right Idea Generation Engine batch size, and how "unreasonable" should the provocative
   seeds get?
 - What additional Decision Framework project types are needed as real client work accumulates?
+- Is removing a subagent's `Bash` grant (Module 2's fix for two real self-substitution incidents,
+  see ADR-014) the right general policy for every future subagent, or does some future subagent
+  have a legitimate need for it that Module 2's acquisition subagents didn't? Decide per-subagent
+  against the actual need, not by copying Module 2's grant list by default.
+- For image-first-style inputs, should the Orchestrator always pre-resolve ambiguous mappings
+  (Module 2's answer, since a dispatched subagent can't ask the user mid-run), or could a future
+  subagent-driven module benefit from a real ask-mid-dispatch mechanism? No such mechanism exists
+  today.
 
 ## Architectural Risks
 
@@ -219,52 +285,76 @@ evaluate against):
   a subagent by roadmap design — isolated context, single final answer — which is exactly the
   failure mode architecture §3 says motivated the whole "one Orchestrator, not 8 agents" decision
   in the first place. No protocol exists yet for how a subagent's output gets critiqued by the same
-  continuous, self-questioning conversation the rest of the system depends on. Design this
-  explicitly before Module 4 implementation starts, not during it.
-- **Tag-mirroring debt** could compound as Brain content grows across Module 2+ if not addressed in
-  the validator soon — each new note type/seed content batch is another chance to repeat the same
-  defect class.
+  continuous, self-questioning conversation the rest of the system depends on. Module 2's
+  acquisition/reasoning boundary is a related but narrower pattern (observation-only subagent, no
+  judgment) — it does not by itself answer how a *code-writing* subagent's output gets critiqued.
+  Design this explicitly before Module 4 implementation starts, not during it.
+- **Subagent tool-restriction enforcement is allowlist-only, not runtime-verified.** Module 2's
+  fail-fast Degradation Rules depend on the dispatched subagent both having a minimal `tools:`
+  grant *and* actually following its written instructions — two real incidents during Module 2's
+  live validation (ADR-014) showed instruction-following alone had already failed twice on this
+  exact branch before being caught by a human reviewing the trace. The current mitigation is
+  removing tools that enable the specific failure mode observed (e.g. `Bash`), not a structural
+  guarantee. A future subagent with a broader legitimate tool grant has no equivalent backstop.
+- **Tag-mirroring debt** could compound once Brain content starts growing again (Module 5's
+  Knowledge Extraction, most directly — Module 2 added zero Brain content) if not addressed in the
+  validator before then — each new note type/seed content batch is another chance to repeat the
+  same defect class.
 - **Design DNA seeding is manual and unverified in practice** — Module 3 depends on the user
   actually doing this seeding well; no tooling exists yet to check the seeded notes for quality
   before Art Director starts consuming them.
 - **No CI/automation** — all validation (structural + live-plugin) is currently run manually, on
   demand. A regression in a future module's path handling (the exact class of bug ADR-008 fixed)
-  would not be caught automatically today.
+  would not be caught automatically today. Module 2's live validation (8 real `claude --plugin-dir`
+  rounds) exercised this manually, extensively, but left no reusable, committed runner — the
+  Medium technical-debt item below about a documented live-testing procedure is still open.
 
 ## Next Recommended Step
 
-Module 2 (Website Audit) — approved to start. First module to introduce a subagent, validating
-that pattern before Module 3/4 depend on it more heavily. Begins with `superpowers:brainstorming`
-per the same process Module 1 followed, not straight to a plan or implementation.
+Module 3 (Art Director / UX Architect / Visual Director / Production Planner) is next in sequence,
+but **not yet approved to start** — explicit user instruction. Still blocked on manual Design DNA
+seeding regardless (real prerequisite, not automatic — see `ROADMAP.md`). When approved, begins
+with `superpowers:brainstorming` per the same process Modules 1 and 2 followed, not straight to a
+plan or implementation.
 
 ## Current Active Branch
 
-`master` (Module 1 fully merged and frozen; feature branch `module-1-studio-orchestrator` and its
-worktree already cleaned up).
+`master` (Module 1 and Module 2 both fully merged; both modules' feature branches and worktrees
+already cleaned up — `module-1-studio-orchestrator` at Module 1's freeze,
+`module-2-website-audit` after PR #1 merged).
 
 ## Current Milestone
 
-v0.1.1 shipped, Module 1 frozen as the production foundation. Next milestone: Module 2 kickoff (not
-yet started, awaiting approval).
+v0.2.0 shipped, Module 2 (Website Audit) merged and frozen. Next milestone: Module 3 kickoff (not
+yet started, awaiting explicit approval).
 
 ## Last Architectural Decisions
 
-See [`DECISIONS.md`](DECISIONS.md) for full ADRs. Most recent: ADR-012 (centralize the Project
-Workspace Contract), ADR-011 (lightweight per-folder Brain index, markdown only — no database, no
-search engine), ADR-010 (require real live-plugin validation before merging any module).
+See [`DECISIONS.md`](DECISIONS.md) for full ADRs. Most recent: ADR-014 (a live-trace
+misattribution, self-corrected — subagent tool calls interleave into the parent's
+`--output-format json` trace by position, not by presence; the resulting defensive hardening
+commit was kept on its own merits regardless), ADR-013 (post-freeze change policy: evidence-driven,
+not idea-driven), ADR-012 (centralize the Project Workspace Contract), ADR-011 (lightweight
+per-folder Brain index, markdown only — no database, no search engine), ADR-010 (require real
+live-plugin validation before merging any module).
 
 ## Recent Changes
 
-- Independent pre-freeze audit (external Staff Engineer perspective) of the full repository —
-  found no Critical issues, several real High/Medium technical debt items (see above), and two
-  findings the user chose to address before freezing: Brain retrieval scalability and the
-  implicit Project Workspace Contract.
-- Added `_index.md` to `principles/`, `inspiration/`, `decision-framework/criteria/`,
-  `decision-framework/project-types/`; wired 5 reference files to read the index first.
-- Added `docs/PROJECT_WORKSPACE_CONTRACT.md` as the canonical section-ownership contract; found and
-  documented (without code changes) a real but harmless ordering inconsistency between `SKILL.md`
-  and the actual Critical-Review-Notes/Decision-Framework-Scoring dependency graph.
-- Tagged `v0.1.1`; Module 1 frozen as the production foundation.
+- Module 2 (Website Audit) implemented via subagent-driven development (14 tasks, each
+  independently reviewed), an independent whole-branch review (0 Critical/Major after fixes), 8
+  rounds of real `claude --plugin-dir` live validation that found and closed two genuine
+  architecture gaps (a subagent self-substituting an alternative implementation instead of failing
+  fast; the Orchestrator bypassing the acquisition-subagent boundary on a capability failure), and
+  a second independent PR review (0 Critical/Major) before merge.
+- Discovered and fixed, mid-effort: `origin/master` on GitHub had never received Module 1's actual
+  implementation (only early planning commits) — confirmed safe (a strict ancestor of local
+  `master`) and fast-forward pushed before creating/reviewing Module 2's PR, so the PR diffed
+  cleanly against Module 2's real changes only.
+- Merged Module 2 to `master` via merge commit (`gh pr merge --merge`, PR #1 kept open-but-merged
+  as the permanent review record); feature branch and worktree deleted, both locally and remotely.
+- Freeze pass: fixed the second PR review's two Minor validator gaps (duplicate `OBS-###` IDs,
+  zero-viewport acquisition bundles both now rejected); updated this file, `CHANGELOG.md`,
+  `ARCHITECTURE.md`, `ROADMAP.md`; tagged `v0.2.0`.
 
 ## Changelog Summary
 
@@ -272,4 +362,6 @@ v0.1.0: Module 1 shipped in full — orchestrator, 4 thinking modes, Quality Lay
 Engine, Decision Framework, Studio Brain seed content, structural validator, worked example. Two
 path-resolution/output-template bugs and four tag-mirroring bugs found and fixed pre- and
 post-merge. v0.1.1: post-audit hardening — Brain index, centralized Project Workspace Contract —
-then frozen. Full detail: [`CHANGELOG.md`](CHANGELOG.md).
+then frozen. v0.2.0: Module 2 (Website Audit) — two acquisition subagents, a 4-stage reasoning
+skill, the `report.md` contract, a structural validator, a deterministic test fixture. Zero changes
+to Module 1. Full detail: [`CHANGELOG.md`](CHANGELOG.md).

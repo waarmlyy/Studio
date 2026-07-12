@@ -3,6 +3,74 @@
 All notable changes to the AI Design Studio. Format loosely follows [Keep a Changelog](https://keepachangelog.com/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## v0.2.0 — Website Audit (Module 2) — 2026-07-12
+
+Second module: two acquisition subagents — the plugin's first subagents — feeding a four-stage
+reasoning skill, producing an evidence-cited, prioritized `report.md`. Built via subagent-driven
+development (14 tasks, each independently reviewed), an independent whole-branch review, and 8
+rounds of real `claude --plugin-dir` live validation (ADR-010) that found and closed two genuine
+architecture gaps before merge, plus a second independent PR review after merge readiness was
+first reached. Full account in [`releases/v0.2.0.md`](releases/v0.2.0.md).
+
+### Added
+
+- `.mcp.json` — bundles the `chrome-devtools` MCP server for the target/competitor acquisition
+  subagents (v1's Browser Acquisition Capability implementation, design spec §3.3).
+- `agents/website-audit-crawler.md`, `agents/competitor-research.md` — observation-only subagents:
+  capture screenshots/DOM/computed-styles/accessibility-tree/performance/network/console (or a
+  supplied-image bundle), never interpret, judge, or compare.
+- `agents/references/acquisition-procedure.md` — the shared, exact procedure both subagents follow,
+  including absolute Degradation Rules (fail fast, write zero files on any capability failure,
+  never substitute an alternative implementation).
+- `skills/website-audit/SKILL.md` + 4 stage reference files (`scope-and-context.md`,
+  `evidence-review.md`, `synthesis-and-recommendations.md`, `report-assembly.md`) — sequential
+  reasoning pipeline reusing Module 1's voice and (read-only) Studio Brain access.
+- `report.md` contract added to `docs/PROJECT_WORKSPACE_CONTRACT.md` — Executive Summary / Scope &
+  Context / Observations (`OBS-###`, `Source:`) / Recommendations (four fixed priority headings,
+  `Based on:`, `Confidence:`).
+- `scripts/validate_website_audit.py` — structural validator for the acquisition bundle and
+  `report.md`.
+- `tests/fixtures/website-audit/sample-site/` — Level 2 deterministic fixture (3 seeded findings:
+  missing `alt`, low-contrast CTA, a console error).
+
+### Changed
+
+- N/A — additive only. Zero changes to any Module 1 file; ADR-013's post-freeze evidence-driven
+  change policy was checked and did not apply.
+
+### Fixed
+
+- Two real architecture gaps found via live validation, both closed before merge (see
+  [`DECISIONS.md`](DECISIONS.md) ADR-014 and `releases/v0.2.0.md`): a subagent silently
+  substituting an alternative implementation instead of failing fast when its required tools were
+  unavailable, and — once that was closed — the Orchestrator itself bypassing the dedicated
+  acquisition-subagent boundary on receiving a capability failure.
+- `scripts/validate_website_audit.py`'s section/priority-heading presence checks, originally
+  substring-based and spoofable (a report missing `### Critical` entirely could still pass), fixed
+  with anchored matching — found and fixed pre-merge during the first independent whole-branch
+  review, reproduced against the exploit and verified.
+- Post-merge freeze pass: `scripts/validate_website_audit.py` now also rejects duplicate `OBS-###`
+  IDs and a zero-viewport acquisition bundle — both found as Minor items in the second independent
+  PR review, run after the branch first reached merge-ready state.
+
+### Known Issues
+
+- A full green-path live run against a real remote site's `chrome-devtools` backend has not been
+  exercised. This development machine has a pre-existing global MCP server name collision that
+  makes the Live-URL path correctly fail fast instead (`PROJECT_STATUS.md` Known Limitations, not a
+  plugin defect); the image-first path was independently verified fully green, live. Worth a real
+  Live-URL run on an unaffected machine before Module 4 leans on this acquisition pattern further.
+- `skills/website-audit/SKILL.md` has one `agents/references/acquisition-procedure.md` citation
+  without the `${CLAUDE_PLUGIN_ROOT}` prefix that the implementation plan's Global Constraint #17
+  technically requires — consistent with actual precedent in Module 1's own frozen `SKILL.md`, per
+  the second PR review, but tracked as Technical Debt (`PROJECT_STATUS.md`).
+- Both acquisition subagents' `## Constraints` sections restate the same safety-critical invariants
+  (no `Bash`, write-zero-files-on-failure, no backend substitution) near-verbatim rather than
+  referencing one shared source — defensible belt-and-suspenders, but a future edit to these rules
+  must be mirrored across both files by hand.
+
+---
+
 ## v0.1.1 — Studio Core (Module 1, Frozen) — 2026-07-10
 
 Pre-freeze hardening pass, driven by an independent audit (external Staff Engineer perspective,

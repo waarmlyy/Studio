@@ -26,7 +26,7 @@ behavior without updating this file, `CHANGELOG.md`, `DECISIONS.md`, and `PROJEC
 
 ## Module 2 — Website Audit
 
-**Status:** Planned
+**Status:** Completed (v0.2.0)
 
 - **Objective:** Input a URL, screenshots, or a Figma file; output a deep multi-dimensional review
   (business clarity, positioning, UX, UI, hierarchy, typography, spacing, color, accessibility,
@@ -34,11 +34,21 @@ behavior without updating this file, `CHANGELOG.md`, `DECISIONS.md`, and `PROJEC
   consistency) — for every issue: what's wrong, why, user impact, business impact, fix, priority.
 - **Dependencies:** Module 1 (reuses its reasoning voice and Studio Brain).
 - **Completion criteria:** Can produce a professional-grade audit of a real site or competitor.
-- **Estimated scope:** One `website-audit` skill + two subagents (`website-audit-crawler`,
-  `competitor-research`).
+  Verified live (`claude --plugin-dir`, ADR-010) — a real image-first run went fully green end to
+  end (contract-exact `meta.json`, validator PASS, correctly-reasoned `report.md`); the Live-URL
+  path's fail-fast is proven correct and airtight on a machine with an MCP name collision (see
+  `PROJECT_STATUS.md` Known Limitations) rather than a live green-path run against a real remote
+  site, which remains open for a future verification pass on an unaffected machine.
+- **Estimated scope:** One `website-audit` skill (4 reasoning stages) + two subagents
+  (`website-audit-crawler`, `competitor-research`) + 1 shared acquisition procedure + 1 structural
+  validator + 1 deterministic test fixture. 15 files, 1070 lines, merged via PR #1.
 - **Architectural impact:** First subagents in the system (isolated context, heavy/parallel work —
-  crawling and analysis don't need the Orchestrator's conversational context). First mechanism
-  that can propose new Inspiration Library entries from a competitor site.
+  crawling and analysis don't need the Orchestrator's conversational context), validating the
+  acquisition/reasoning boundary pattern before Module 4 depends on it more heavily. First
+  MCP-server integration (bundled `chrome-devtools`, behind a documented, swappable Browser
+  Acquisition Capability abstraction — design spec §3.3). Did not yet exercise the originally
+  anticipated "propose new Inspiration Library entries from a competitor site" mechanism — Module 2
+  is read-only against Studio Brain by design (design spec §5); that promotion path is Module 5's.
 
 ## Module 3 — Art Director / UX Architect / Visual Director / Production Planner
 

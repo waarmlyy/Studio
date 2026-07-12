@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 SUPPORTED_SCHEMA_VERSION = "1.0"
 REQUIRED_META_KEYS = [
@@ -49,6 +50,8 @@ def validate_site_bundle(site_dir, label, errors):
         return
     unavailable = set(meta.get("unavailable_fields", []))
     viewports = meta.get("viewports", [])
+    if not viewports:
+        errors.append(f"{label}: meta.json 'viewports' is empty — at least one viewport must be captured")
     screenshots_dir = os.path.join(site_dir, "screenshots")
     if not os.path.isdir(screenshots_dir):
         errors.append(f"{label}: screenshots/ directory missing")
@@ -113,17 +116,22 @@ def parse_competitors_included(scope_section):
     return [c.strip() for c in value.split(",") if c.strip()]
 
 
-def parse_observation_ids_and_sources(observations_section):
+def parse_observation_ids_and_sources(observations_section, errors):
     ids = set()
+    seen = []
     sources = []
     for line in observations_section.splitlines():
         stripped = line.strip()
         m = re.match(r"^-\s+\*\*(OBS-\d{3})\*\*:", stripped)
         if m:
             ids.add(m.group(1))
+            seen.append(m.group(1))
         m = re.match(r"^-\s+Source:\s*(.+)$", stripped)
         if m:
             sources.extend(re.findall(r"`([^`]+)`", m.group(1)))
+    for oid, count in Counter(seen).items():
+        if count > 1:
+            errors.append(f"report.md: observation ID '{oid}' is used {count} times — IDs must be unique")
     return ids, sources
 
 
@@ -173,7 +181,7 @@ def validate_report(audit_dir, errors):
         errors.append("report.md '## Scope & Context' missing a 'Competitors included:' line")
         competitors_included = []
 
-    obs_ids, sources = parse_observation_ids_and_sources(observations)
+    obs_ids, sources = parse_observation_ids_and_sources(observations, errors)
     competitor_subsections = parse_competitor_subsections(observations)
 
     for name in competitors_included:

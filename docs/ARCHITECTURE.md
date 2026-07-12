@@ -81,20 +81,78 @@ or the weight profile, not a filtered scan, so an index doesn't change their beh
 This is the API between Thinking Modes; update it in the same change as any reference file edit
 that changes what it reads or writes (see [`DECISIONS.md`](DECISIONS.md) ADR-012).
 
+## What exists today (v0.2.0 — + Module 2)
+
+```
+ai-design-studio/
+├── .mcp.json                                (bundles the chrome-devtools MCP server)
+├── agents/                                  (first subagents in the system)
+│   ├── references/
+│   │   └── acquisition-procedure.md         (shared crawl procedure — both subagents follow it identically)
+│   ├── website-audit-crawler.md             (target site acquisition)
+│   └── competitor-research.md               (one competitor's acquisition, per invocation)
+├── skills/
+│   └── website-audit/
+│       ├── SKILL.md                         (entry point — Acquisition dispatch + 4 reasoning stages)
+│       └── references/
+│           ├── scope-and-context.md         (Stage 1)
+│           ├── evidence-review.md           (Stage 2 — near-Brain-blind)
+│           ├── synthesis-and-recommendations.md  (Stage 3 — only stage with full Brain access)
+│           └── report-assembly.md           (Stage 4 — sole writer of report.md)
+├── scripts/
+│   └── validate_website_audit.py            (structural validator: acquisition bundle + report.md)
+└── tests/
+    └── fixtures/website-audit/sample-site/  (Level 2 deterministic fixture, 3 seeded findings)
+```
+
+Module 2 adds the system's first subagents and its first MCP integration, both introduced behind
+an explicit architectural boundary: **acquisition is observation-only, reasoning is where
+judgment happens, and the two never mix.** `agents/` never interprets — it captures raw evidence
+(screenshots, DOM, computed styles, accessibility tree, performance, network, console) and writes
+it verbatim to `acquisition/<target|competitors/slug>/`, never deciding whether something is
+"good" or "bad." `skills/website-audit/references/*.md` never acquires — Stage 2 (Evidence Review)
+reads only the acquisition bundle plus Stage 1's carried-forward context (project type, Design DNA
+reference, scope), and only Stage 3 (Synthesis & Recommendations) opens Studio Brain, matching
+Module 1's read-only discipline (design spec §5) — nothing is written or promoted into the Brain
+by Module 2.
+
+**The Browser Acquisition Capability is a documented, swappable abstraction, not a hard
+dependency on `chrome-devtools`.** The acquisition schema (`meta.json`, `screenshots/`, `dom.html`,
+etc. — design spec §3.5) is the only thing the reasoning layer and the Orchestrator's dispatch
+logic consume; the concrete backend name lives solely in the acquisition subagents' own `tools:`
+frontmatter and `agents/references/acquisition-procedure.md`. A future backend swap (e.g.
+Playwright) changes only those files.
+
+**Acquisition failures are absolute dead ends, not runtime-recovered.** If a subagent's required
+tools are unavailable, or a navigation/capture call fails, it terminates immediately and writes
+*zero* files — no partial bundle, no failure-receipt file, nothing — and the Orchestrator's only
+response to that report is to surface it to the user unchanged and stop; it may not retry, probe
+for an alternative tool name, or dispatch anything else. This was hardened iteratively during real
+`claude --plugin-dir` validation after two genuine violations were caught live (see
+[`DECISIONS.md`](DECISIONS.md) ADR-014 for the investigation, including a self-correction to the
+diagnosis itself) — it is not a hypothetical concern, it is a rule earned by two real incidents.
+
+`competitor-research` is invoked once per competitor with an explicit, user-supplied URL only —
+Module 2 never discovers or infers competitors on its own (design spec §3.2). Cross-site
+comparison happens later, in Stage 3's reasoning, never inside acquisition.
+
 ## Not yet implemented
 
 Everything below is designed (architecture spec §3, §9, §12-13) but has no code/content yet. See
 [`ROADMAP.md`](ROADMAP.md) for sequencing:
 
 - Art Director, UX Architect, Visual Director, Production Planner thinking modes (Module 3)
-- Any subagent — Website Audit crawler/competitor research (Module 2), Frontend Engineer, Design
-  Critique / Accessibility / Performance review (Module 4), Knowledge Extraction (Module 5)
+- Frontend Engineer, Design Critique / Accessibility / Performance review subagents (Module 4)
+- Knowledge Extraction subagent (Module 5)
 - `studio-brain/design-dna/` content — folder is empty by design; the studio has no taste before
   it has shipped work, and Idea Generation Engine is required to treat an empty folder as normal,
   not an error (verified in live testing)
 - `studio-brain/experimental/` staging + `brain-review` promotion workflow (Module 5) — no writer
   exists yet, so nothing is ever written into approved Brain folders outside manual seeding
-- MCP integrations (Figma, 21st.dev/Magic) — invoked later by Visual Director / Frontend Engineer
+- Figma and 21st.dev/Magic MCP integrations — invoked later by Visual Director / Frontend Engineer.
+  Module 2's `chrome-devtools` MCP server is the first MCP integration, but a narrow, acquisition-
+  scoped one; Figma/Magic are a different, later category (design-generation tools, not evidence
+  capture).
 
 ## Core mechanisms (stable, apply to every future module)
 
@@ -109,3 +167,9 @@ Everything below is designed (architecture spec §3, §9, §12-13) but has no co
   not just concept selection; reused as-is by Module 3's granular decisions.
 - **Growth model** — nothing enters the Brain's approved folders without a human approving it via
   the (not-yet-built) `brain-review` skill. Module 1 does not exercise this path at all.
+- **Acquisition/reasoning boundary** (established by Module 2) — a subagent that captures raw
+  evidence never interprets it, and a reasoning stage that interprets evidence never captures it.
+  Any future module adding a subagent that touches external systems (a live site, a file, an API)
+  should follow the same split: a narrow, observation-only subagent with an absolute fail-fast
+  contract on any capability failure (never substitute an alternative implementation, never write
+  partial output), feeding a separate reasoning layer that never itself performs the capture.
