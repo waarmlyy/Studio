@@ -10,6 +10,211 @@ Newest first.
 
 ---
 
+## ADR-015 — Client project artifacts move out of the plugin repository; the Studio becomes a reusable engine, not a permanent workspace
+
+**Date:** 2026-07-13
+
+**Context:** The project owner's original intent was never for `project-workspace/` to be the
+permanent home of client work — the vision is a fixed engine directory (Studio Brain, skills,
+agents, templates) reused across many independent client project directories (e.g. `~/AIStudio/`
+as the engine, `~/Clients/<name>/` per engagement), the same way any other CLI-driven tool
+separates its own installation from the user's project files. Opening this repository directly to
+run a Website Audit against a real competitor surfaced the mismatch directly: Stage 1 of
+`website-audit` bootstraps `${CLAUDE_PLUGIN_ROOT}/project-workspace/<slug>/` unconditionally, so
+any audit run — regardless of what the user is actually working on — writes into the plugin's own
+repository.
+
+This was not an oversight. ADR-008 (2026-07-10) prefixed every Studio Brain and
+`project-workspace/` reference with `${CLAUDE_PLUGIN_ROOT}` for a concrete, evidence-backed
+reason: live-plugin testing at the time showed that a **bare** relative path written inside
+skill/reference content resolved against the individual skill's own subdirectory
+(`skills/studio-orchestrator/`), not the plugin root — silently substituting the wrong files
+instead of erroring. `${CLAUDE_PLUGIN_ROOT}` was the only tested, reliable fix available at the
+time, and it was applied uniformly to both Brain paths (correctly, permanently) and
+project-workspace paths (correctly *for the bug being fixed*, but as a side effect it also pinned
+every client artifact to the plugin's own directory — a consequence ADR-008 was not evaluating).
+At the time, nothing had tested whether an alternative anchor (`${CLAUDE_PROJECT_DIR}`, or bare
+paths from a genuinely separate cwd) would have worked instead, and this project's own
+live-validation discipline (ADR-010) makes "would probably have worked" an insufficient basis for
+a decision — so uniform `${CLAUDE_PLUGIN_ROOT}` prefixing was the correct, conservative call given
+what was known at the time.
+
+**New evidence (2026-07-13 empirical spike):** Per this project's standing live-validation
+requirement (ADR-010), a real `claude --plugin-dir /Users/mac/claude_work/studio` session was
+launched non-interactively (`--print --output-format stream-json`) from a genuinely separate,
+unrelated directory (`/Users/mac/claude_work/spike-client-test/` — no `.git`, no `.mcp.json`,
+never nested under the plugin repo), and the raw tool-call trace — not the model's self-report —
+was inspected directly. Confirmed facts:
+
+1. **`--plugin-dir` and cwd are independent.** The session's `system init` event reported
+   `"cwd": "/Users/mac/claude_work/spike-client-test"` — the plugin loaded without requiring cwd to
+   be its own repository.
+2. **Both plugin skills register regardless of cwd.** `ai-design-studio:studio-orchestrator` and
+   `ai-design-studio:website-audit` both appeared in `slash_commands`, launched from the unrelated
+   client directory.
+3. **The plugin's bundled MCP server registers independently of a same-named global server.** Both
+   `plugin:ai-design-studio:chrome-devtools` and the machine's separately-configured global
+   `chrome-devtools` (confirmed present in `~/.claude.json`) appeared as two distinct entries in
+   `mcp_servers`, neither suppressing the other; `ToolSearch` surfaced the full 29-tool set for each
+   namespace.
+4. **`${CLAUDE_PLUGIN_ROOT}` is not a universal runtime substitution — it resolves specifically
+   within skill/reference content the model reads, not arbitrary tool-call arguments typed
+   elsewhere.** A `Read` call given the literal, unresolved string
+   `${CLAUDE_PLUGIN_ROOT}/studio-brain/manifesto.md` failed (`File does not exist`); when the model
+   instead read the real `references/scope-and-context.md` (which contains the same token) and
+   reasoned about it in context, it correctly resolved the token itself when constructing a
+   subsequent command.
+5. **Bare relative paths used in Write/Bash resolve against the session's cwd, not the plugin.** A
+   test file written via a relative filename, and another via Bash `echo > file`, both landed under
+   `/Users/mac/claude_work/spike-client-test/`, confirmed via `realpath`.
+6. **Running the real, unmodified `website-audit` skill's Stage 1 from the separate client
+   directory still wrote into the plugin repository.** The model invoked the actual
+   `Skill: ai-design-studio:website-audit`, read the actual `references/scope-and-context.md`, and
+   created `/Users/mac/claude_work/studio/project-workspace/spike-test/audits/<audit-id>/` — inside
+   the plugin, not the client cwd — solely because that is what the current, unmodified code
+   instructs it to do. This is the decisive finding: **the current behavior is a direct, deliberate
+   consequence of ADR-008's path convention, not a platform limitation.** The platform-level
+   primitives the intended workflow needs (independent cwd, skill/MCP registration, cwd-anchored
+   relative writes) all work today; only this repository's own path convention prevents client
+   artifacts from landing where the user wants them.
+
+Two facts remain open (see Open Questions) and were deliberately not treated as blocking this
+decision, per the project owner's instruction: whether the plugin-namespaced `chrome-devtools` MCP
+tools (the ones `website-audit-crawler` is actually scoped to) function correctly when *invoked*,
+not just when listed; and whether `${CLAUDE_PROJECT_DIR}` resolves correctly when substituted
+inside real skill/reference content pointed at a client directory with no `.git` marker.
+
+**Decision:** This satisfies ADR-013's qualifying conditions for changing the frozen foundation:
+condition 1 (the project owner's actual intended usage pattern exposes a limitation the foundation
+genuinely has — confirmed live, not hypothetical) and condition 4 (scalability — "hundreds of
+client projects" permanently inside the engine repository is the exact outcome the project owner
+flagged as untenable). Adopt a new responsibility split, effective as the target architecture for a
+future implementation pass (not implemented by this ADR):
+
+- **`AIStudio` (the plugin repository)** owns the engine only: `skills/`, `agents/`,
+  `studio-brain/` (principles, decision framework, design DNA, inspiration, templates), and any
+  future shared engine content. It is loaded once per session via `--plugin-dir` (or, per the
+  already-filed "Plugin Installation & Developer Quickstart" backlog item, a future stable install
+  mechanism) and is never the write target for engagement-specific output.
+- **Client Project (an independent directory, e.g. `~/Clients/<name>/`)** owns everything specific
+  to one engagement: `brief.md`, `concept.md`, website-audit `report.md` and its `acquisition/`
+  bundle, and — once Modules 3/4 exist — generated frontend code and production assets. This
+  directory is the session's cwd; it needs no plugin content of its own and is never written into
+  by the plugin's own repository.
+
+This reverses the project-workspace half of ADR-008 specifically — Brain-path anchoring to
+`${CLAUDE_PLUGIN_ROOT}` is unaffected and remains correct, since Studio Brain is engine content,
+not client content, under this same split. The exact mechanism (which convention replaces
+`${CLAUDE_PLUGIN_ROOT}/project-workspace/...` in skill/reference content) is an implementation
+decision for a future plan, not fixed by this ADR — candidates include `${CLAUDE_PROJECT_DIR}`-
+anchored paths or bare cwd-relative paths, chosen against the open implementation questions below
+and validated live per ADR-010 before being trusted.
+
+**Scope of impact — every module, contract, validator, and workflow touching this convention:**
+
+- **Module 1 (frozen, `studio-orchestrator`)** — `SKILL.md` and 6 of 7 reference files
+  (`business-consultant.md`, `discovery.md`, `strategy.md`, `creative-director.md`,
+  `decision-framework.md`, `idea-generation-engine.md`) reference
+  `${CLAUDE_PLUGIN_ROOT}/project-workspace/` for `brief.md`/`concept.md`. This is a direct, in-scope
+  change to the frozen foundation.
+- **Module 2 (`website-audit`)** — `SKILL.md`, `references/scope-and-context.md` (creates
+  `${CLAUDE_PLUGIN_ROOT}/project-workspace/<slug>/audits/<audit-id>/`), `references/report-
+  assembly.md` (writes `report.md` there). The two acquisition subagents
+  (`agents/website-audit-crawler.md`, `agents/competitor-research.md`) are **not** directly
+  affected — they receive the audit root as an already-resolved path from the Orchestrator's
+  dispatch instructions rather than hardcoding it themselves.
+- **`docs/PROJECT_WORKSPACE_CONTRACT.md`** — the canonical contract's File-Level Rules
+  (`brief.md`/`concept.md`/`report.md`) currently describe engagement files without stating an
+  anchor explicitly; needs the new anchor stated once chosen (ADR-012's standing rule: contract and
+  reference files must never drift apart).
+- **`docs/ARCHITECTURE.md`** — the "All Brain and project-workspace paths... prefixed with
+  `${CLAUDE_PLUGIN_ROOT}`" statement (lines 60-63) becomes half-true and needs updating to describe
+  the split.
+- **Validators** — `scripts/validate_website_audit.py` and `scripts/validate_brain_note.py` both
+  take target paths as CLI arguments rather than hardcoding `${CLAUDE_PLUGIN_ROOT}` internally —
+  **not structurally affected**; only help text/examples mentioning `project-workspace/<slug>/...`
+  are cosmetic.
+- **Existing worked example** — `project-workspace/acme-plumbing/` (Module 1's canonical example,
+  named directly in `PROJECT_WORKSPACE_CONTRACT.md` and `ARCHITECTURE.md`) lives inside the plugin
+  repo under the old convention; needs an explicit migration decision (keep as a frozen historical
+  fixture vs. relocate) rather than silent drift.
+- **Live-validation workflow (ADR-010)** — every future "dry run" must launch from a genuinely
+  separate client directory, not from inside the plugin repo, to actually exercise the new
+  convention; the Task-14-style validation pattern used for Module 2 needs updating accordingly.
+- **Not affected:** Studio Brain's own `${CLAUDE_PLUGIN_ROOT}`-anchored reads (ADR-008's other half,
+  still correct), the Decision Framework's intentionally-bare citation path inside `## Decision
+  Framework Scoring`'s literal output template (already a documented exception in ADR-008), the
+  acquisition procedure's schema itself, `.mcp.json`.
+
+**Alternatives considered:**
+- **Keep client work inside the plugin repository, document it as a known constraint.** Rejected by
+  the project owner — directly contradicts the intended reusable-engine vision; "hundreds of client
+  projects" living inside the engine repo is the exact outcome this decision is meant to prevent.
+- **Two separate `--plugin-dir` invocations (one for the engine, one for a per-client
+  "sub-plugin") instead of a path-convention change.** Not evaluated in depth — no evidence
+  gathered either way; noted here only because it surfaced during discussion, not as a
+  recommendation. A future plan should confirm the simpler path-convention change is preferable
+  before considering this.
+
+**Migration risks and open questions:**
+- **Risk:** reversing part of a frozen-foundation decision (ADR-008) touches every reference file
+  Module 1 shipped with, in a component stable and validated since v0.1.1 — regression risk is
+  real, not hypothetical, and must go through the same live-validation rigor (ADR-010) that caught
+  the original bug.
+- **Risk:** the `acme-plumbing` migration question (migrate vs. leave as a frozen fixture) needs an
+  explicit call — silently leaving it in place while all new engagements go elsewhere creates two
+  conventions coexisting undocumented.
+- **Open question (non-blocking per project owner's instruction):** does the plugin-namespaced
+  `mcp__plugin_ai-design-studio_chrome-devtools__*` tool set actually function when *called* (not
+  just listed) from a session whose cwd is a separate client directory? The spike confirmed the
+  generic, non-namespaced instance works; the namespaced instance — the one
+  `website-audit-crawler` is actually scoped to — was not exercised.
+- **Open question (non-blocking):** does `${CLAUDE_PROJECT_DIR}` resolve correctly when substituted
+  inside real skill/reference `.md` content, pointed at a client directory with no `.git` marker?
+  The spike only confirmed it is empty as a literal Bash environment variable, which tests the
+  wrong channel — the documented mechanism is a content-substitution token, not an exported env
+  var.
+- **Open question:** should the new anchor be `${CLAUDE_PROJECT_DIR}` (if the question above
+  resolves favorably) or bare cwd-relative paths (already confirmed to work for Write/Bash in the
+  spike, but not yet tested from inside real skill/reference content the way ADR-008's original bug
+  was found)?
+
+**Confirmed facts vs. assumptions still requiring validation:**
+
+*Confirmed (2026-07-13 spike, raw trace, not self-report):* `--plugin-dir` is cwd-independent; both
+plugin skills register from a separate cwd; the plugin's bundled MCP server registers independently
+of a same-named global server (no suppression observed in this scenario); bare relative Write/Bash
+paths resolve to session cwd; the current unmodified `website-audit` Stage 1 writes into the plugin
+repository when run from a separate cwd — i.e., today's behavior is confirmed to be an
+implementation choice, reproduced live, not inferred.
+
+*Assumptions still requiring validation before implementation:* that the plugin-namespaced
+acquisition MCP tools work when actually invoked (not just discoverable) from a separate cwd; that
+`${CLAUDE_PROJECT_DIR}` resolves correctly inside real skill/reference content against a client
+directory with no `.git`; that the "no MCP suppression" result generalizes beyond this one
+machine/config — `PROJECT_STATUS.md`'s existing Known Limitation describes a suppression scenario
+this spike did not reproduce, likely because that collision was specifically between the plugin's
+server and the *studio repo's own project-level* `.mcp.json` (a self-collision unique to running the
+plugin from within its own repo) rather than the global-config collision tested here; this
+distinction is inferred, not independently re-confirmed side-by-side.
+
+**Consequences:** No code changes yet — this ADR records the decision and its evidentiary basis
+only, per the project owner's explicit instruction. Module 1 (frozen since v0.1.1) and Module 2
+(frozen since v0.2.0) both remain unchanged until a dedicated implementation plan is written and
+goes through the same spec → plan → implementation → live-validation cycle every prior module used.
+`docs/ROADMAP.md` and `docs/PROJECT_STATUS.md` are intentionally left untouched by this ADR and
+should be updated when that plan is approved to start, not before.
+
+**Future implications:** This is now the target architecture for all future modules, superseding
+project-workspace's half of ADR-008. Module 3 onward should be designed against the Engine/Client
+Project split from the start rather than inheriting the old convention. Before implementation
+begins: resolve the two open implementation questions above (ideally via a second small, targeted
+spike, the same way ADR-008 itself was only trusted once empirically validated), decide the
+`acme-plumbing` migration question explicitly, and update `PROJECT_WORKSPACE_CONTRACT.md`/
+`ARCHITECTURE.md` in the same change that touches the reference files, per ADR-012's standing rule.
+
+---
+
 ## ADR-014 — Subagent tool calls are interleaved in `--output-format json` traces; attribute by position, not presence
 
 **Date:** 2026-07-12

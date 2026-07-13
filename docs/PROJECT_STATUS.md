@@ -245,16 +245,28 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
   to specific principles. Machine traversal of relationships (vs. reading prose or using Obsidian's
   UI) is weaker than it should be as a result.
 - No mid-mode interruption/resume handling (see Known Limitations above).
-- No documented, repeatable procedure for live-testing the plugin (`claude --plugin-dir ...`) — the
-  methodology that caught ADR-008's bug exists only in `DECISIONS.md` prose and conversation
-  history, not as a runnable doc future module authors can follow themselves.
+- **Plugin Installation & Developer Quickstart is undocumented.** Confirmed during a 2026-07-13
+  architecture Q&A: opening this repo as an ordinary working directory registers no plugin skills
+  at all — `claude --plugin-dir <repo>` (or an equivalent plugin install) is not a dev-only test
+  harness, it is the actual current end-user workflow (`DECISIONS.md` ADR-010 describes it as "the
+  same mechanism a real installed plugin uses"), and that fact is nowhere written down. Supersedes
+  and folds in the two narrower items previously tracked here separately (no documented
+  live-testing procedure; no repository `README.md`). Scope for a future pass:
+  1. Top-level `README.md` with a Quick Start.
+  2. The `claude --plugin-dir <repo>` workflow documented step by step — the methodology that
+     caught ADR-008's bug currently exists only in `DECISIONS.md` prose and conversation history,
+     not as a runnable doc future module authors (or a new user) can follow themselves.
+  3. Prerequisites: MCP server setup (`chrome-devtools` via `.mcp.json`), how plugin
+     loading/discovery actually works, and the validation workflow (`scripts/validate_*.py`).
+  4. Optional future support for a stable `claude plugin install`-style mechanism, if/when Claude
+     Code ships one — not assumed or designed around today.
+  Not scheduled against a specific module; cross-cutting DX/documentation work, not a Roadmap
+  module.
 
 **Low**
 - ID-scheme is intentionally non-uniform across note types per Brain spec §4 (Principle/Design
   DNA/Criterion get short IDs, others use wikilink-by-title) — documented, not accidental, but real
   onboarding friction for a new contributor.
-- No repository README.md exists at all — confirmed absent during the pre-freeze audit. A new
-  engineer's usual first stop isn't there.
 - No collision detection or listing mechanism for `client-slug` (`ls project-workspace/` is the
   only way to enumerate active engagements) — minor at today's single-user scale.
 
