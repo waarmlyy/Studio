@@ -272,12 +272,14 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
 
 ## Real-Usage Feedback (Pending Triage)
 
-Observations from real Website Audit runs, recorded here — not implemented — while the project
-owner collects feedback from several more real audits before deciding, item by item, whether each
-one is a contained report-format refinement (Stage 4 only) or a real architectural change needing
-its own ADR/spec. Consistent with ADR-013's evidence-driven change policy: recorded now on the
-evidence of real usage, actioned only once there's enough of it to triage confidently. **No
-implementation or planning has begun on any item below.**
+Observations from real usage of the Studio, recorded here — not implemented — while the project
+owner collects feedback from several more real engagements/audits before deciding, item by item,
+whether each one is a contained refinement (report-format or reference-file prompt wording) or a
+real architectural change needing its own ADR/spec. Consistent with ADR-013's evidence-driven
+change policy: recorded now on the evidence of real usage, actioned only once there's enough of it
+to triage confidently. **No implementation or planning has begun on any item below.**
+
+### Module 2 — Website Audit
 
 - **2026-07-13 — Audience shift: business owner first, technical detail in support.** After a real
   end-to-end run, `report.md` was found to read primarily developer-first. Wanted: valuable to a
@@ -300,6 +302,31 @@ implementation or planning has begun on any item below.**
   ratio axis today, only `Confidence` and priority — this would need either a new per-finding field
   or a Stage 4 synthesis step that selects a subset by cross-referencing impact against implied
   effort.
+
+### Module 1 — Studio Orchestrator
+
+- **2026-07-13 — An "MVP Discovery Mode," auto-detected when the user has stated they lack
+  additional business information.** Real usage: the project owner told the Studio up front they
+  were building an MVP proposal for a potential client with no further business information
+  available. Business Consultant today runs the same fixed interview regardless (Session Start +
+  Sequencing, `SKILL.md`) — no conditional branching exists in Module 1 by design (ADR-005 assumed
+  strictly sequential, fixed steps, not situational mode-switching). Wanted, when this situation is
+  detected: significantly fewer questions; maximize the value of information already given; clearly
+  separate confirmed facts from assumptions; never re-ask for information the user already flagged
+  as unavailable; still produce the best possible concept, with explicit uncertainty where
+  warranted. This looks like the more architectural of the two items here — it implies a mode-
+  selection mechanism Module 1 doesn't have today, not just a wording change to one reference file.
+- **2026-07-13 — Assumptions became stronger than the evidence justified; prefer explicit
+  uncertainty over inferred customer behavior when evidence is insufficient.** Partial existing
+  hook: `## Discovery Findings` already has an "Open assumptions (unanswered or uncertain items)"
+  field, and its validation rule already states an unconfirmed answer "must be recorded under
+  'Open assumptions,' not invented as a confident-sounding answer" (`PROJECT_WORKSPACE_CONTRACT.md`)
+  — this feedback suggests that rule isn't being followed reliably in practice, and/or needs to
+  extend beyond `## Discovery Findings` to later sections (`## Strategic Positioning`, `##
+  Concept Candidates`) that can also assert confident-sounding claims with no evidence trail.
+  Worth noting for future triage: Module 2 already has a per-finding `Confidence: High/Medium/Low`
+  tagging pattern (`## Recommendations`, `PROJECT_WORKSPACE_CONTRACT.md`) that Module 1 has no
+  equivalent of — one candidate resolution is porting that pattern rather than inventing a new one.
 
 ## Open Questions
 
