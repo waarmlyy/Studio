@@ -270,6 +270,37 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
 - No collision detection or listing mechanism for `client-slug` (`ls project-workspace/` is the
   only way to enumerate active engagements) — minor at today's single-user scale.
 
+## Real-Usage Feedback (Pending Triage)
+
+Observations from real Website Audit runs, recorded here — not implemented — while the project
+owner collects feedback from several more real audits before deciding, item by item, whether each
+one is a contained report-format refinement (Stage 4 only) or a real architectural change needing
+its own ADR/spec. Consistent with ADR-013's evidence-driven change policy: recorded now on the
+evidence of real usage, actioned only once there's enough of it to triage confidently. **No
+implementation or planning has begun on any item below.**
+
+- **2026-07-13 — Audience shift: business owner first, technical detail in support.** After a real
+  end-to-end run, `report.md` was found to read primarily developer-first. Wanted: valuable to a
+  business owner first, with technical detail supporting (not leading) each conclusion. Likely
+  touches `report-assembly.md` (Stage 4) and possibly the `## Recommendations` format in
+  `PROJECT_WORKSPACE_CONTRACT.md`.
+- **2026-07-13 — Recommendations should lead harder with business impact.** Example phrasing given:
+  "This issue can reduce conversions," "This weakens trust," "This creates legal risk" — stated
+  *before* the technical cause, not after. `## Recommendations` already has `User impact:`/
+  `Business impact:` fields (`PROJECT_WORKSPACE_CONTRACT.md`), but they currently follow `What's
+  wrong:`/`Why:` — this feedback is about field *ordering*, not just field presence.
+- **2026-07-13 — A short executive dashboard at the top of the report.** Proposed: overall website
+  score, per-axis scores (UX, Trust, Conversion, SEO, Performance, Accessibility), and a Top 5
+  priorities list. No scoring/summary mechanism like this exists today — the 19 audit dimensions
+  (design spec §1) are observed and reasoned about narratively, not scored numerically. This one
+  looks architectural, not cosmetic: it would need a real scoring rubric and a defined way axis
+  scores derive from `OBS-###`/`## Recommendations`, not just a new report section.
+- **2026-07-13 — A "Quick Wins" section** — highest-impact, lowest-effort improvements, surfaced
+  separately from the Critical/High/Medium/Low structure. `## Recommendations` has no effort/impact-
+  ratio axis today, only `Confidence` and priority — this would need either a new per-finding field
+  or a Stage 4 synthesis step that selects a subset by cross-referencing impact against implied
+  effort.
+
 ## Open Questions
 
 Carried forward from architecture spec §14, plus two real ones Module 2 surfaced:
