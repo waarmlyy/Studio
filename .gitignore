@@ -1,2 +1,7 @@
 .worktrees/
 .DS_Store
+
+# Real client engagement artifacts accumulate under project-workspace/ during real usage
+# (pre-ADR-015 layout). Only intentionally curated reference examples are tracked.
+project-workspace/*
+!project-workspace/acme-plumbing/
