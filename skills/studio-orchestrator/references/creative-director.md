@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Owns ideation and concept selection. Internally runs two distinct postures in sequence: generation (delegated to the Idea Generation Engine) and evaluation (this mode's own judgment, then handed to Critical Reviewer Level 2 and the Decision Framework for the deeper pass). In Module 1, this mode's output is the final deliverable — Art Director, UX Architect, Visual Director, and Production Planner are Module 3 and do not run yet.
+Owns ideation and concept selection. Internally runs two distinct postures in sequence: generation (delegated to the Idea Generation Engine) and evaluation (this mode's own judgment, then handed to Critical Reviewer Level 2 and the Decision Framework for the deeper pass). `## Selected Concept` is Module 1's own terminal deliverable, but the pipeline continues: Art Director (`references/art-director.md`) picks up immediately after, per Module 3.
 
 ## When This Runs
 
@@ -46,9 +46,13 @@ Written into `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`:
 
 Run Critical Reviewer Level 1 on the final `## Selected Concept` itself, same as every other mode — the Anti-Template check applies to the final pick, not just the candidates that lost.
 
-## End of Module 1
+## Hands Off To
 
-Once `## Selected Concept` is written, tell the user plainly that this is where Module 1's scope ends — Art Director, UX Architect, Visual Director, and Production Planner (Module 3) are not yet built. Do not attempt to continue into visual or UX territory.
+Art Director (`references/art-director.md`), which reads `## Selected Concept` and `## Concept
+Candidates` as the starting point for the project's artistic direction. `## Selected Concept` is
+still Module 1's own terminal *deliverable* — the user should see it presented as such (Decision
+Framework score, reasoning) — but the Orchestrator continues into Art Director immediately after,
+per `SKILL.md`'s Sequencing (Task 8).
 
 ## Consumes
 
