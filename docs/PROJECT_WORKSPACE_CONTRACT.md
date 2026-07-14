@@ -240,6 +240,84 @@ Validation Rules per section below for what it does *not* check).
   score (Decision Framework Step 6) — but the reasoning for doing so must be stated explicitly, not
   implied.
 
+### `## Artistic Direction`
+
+- **Owner:** Art Director (`references/art-director.md`)
+- **Consumers:** UX Architect (grounding), Visual Director (systemizes this directly), Critical
+  Reviewer L1
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Artistic Direction
+  - Mood:
+  - Rhythm:
+  - Hierarchy:
+  - Visual metaphor:
+  ```
+  Each bullet's claim ends with a citation: `(per DNA-###)`, `(per P-###)`, `(per [[pattern-slug]])`,
+  or `(project context — no matching Design DNA or Principle yet)`.
+- **Validation rules:** At least one bullet must cite a real Brain source (`DNA-###`/`P-###`/a
+  `patterns/` wikilink) OR every bullet explicitly states project-context grounding — a section
+  with an uncited bullet (no citation of any kind, including the explicit project-context form) is
+  a defect, not a style choice (Module 3 design spec §6).
+
+### `## UX Structure`
+
+- **Owner:** UX Architect (`references/ux-architect.md`)
+- **Consumers:** Visual Director (structure the visual system applies onto), Production Planner
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## UX Structure
+  - Information architecture:
+  - Primary flow(s):
+  - Key screens/sections:
+  - Structural rationale:
+  ```
+  Same per-bullet citation rule as `## Artistic Direction`.
+- **Validation rules:** Same citation-presence rule as `## Artistic Direction`.
+
+### `## Visual System`
+
+- **Owner:** Visual Director (`references/visual-director.md`)
+- **Consumers:** Production Planner
+- **Required:** Yes
+- **Expected format:**
+  ```
+  ## Visual System
+  - Color palette:
+  - Type scale:
+  - Component visual language:
+  - Spacing:
+  ```
+  Same per-bullet citation rule. Must additionally reference `## Artistic Direction` and `## UX
+  Structure` by name at least once each in prose (not just as a citation target) — systemizing one
+  onto the other is this mode's whole job; a `## Visual System` that never mentions either hasn't
+  done it.
+- **Validation rules:** Same citation-presence rule, plus: the literal strings "Artistic Direction"
+  and "UX Structure" must both appear somewhere in this section's body.
+
+### `## Production Brief`
+
+- **Owner:** Production Planner (`references/production-planner.md`)
+- **Consumers:** None within Module 3 (terminal deliverable) — presented to the user by `SKILL.md`
+  Ending Module 3 (Task 8); will become an input to Module 4's Frontend Engineer once it exists
+  (mirrors `## Selected Concept`'s own "terminal deliverable, future input" phrasing exactly).
+- **Required:** Yes — the final Module 3 deliverable
+- **Expected format:**
+  ```
+  ## Production Brief
+  - Asset list:
+  - Component inventory:
+  - Content per screen/section:
+  - Open dependencies:
+  ```
+  Scoped to *what* must exist, never *how* to build it — no tech-stack names, no file paths, no
+  code. Must reference `## Artistic Direction`, `## UX Structure`, and `## Visual System` by name.
+- **Validation rules:** The literal strings "Artistic Direction", "UX Structure", and "Visual
+  System" must all appear somewhere in this section's body — a brief that doesn't draw on the rest
+  of the pipeline isn't one.
+
 ## File-Level Rules — report.md
 
 - **`report.md`** — new in Module 2 (Website Audit design spec §6). Created entirely by Stage 4
