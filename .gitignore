@@ -5,3 +5,4 @@
 # (pre-ADR-015 layout). Only intentionally curated reference examples are tracked.
 project-workspace/*
 !project-workspace/acme-plumbing/
+!project-workspace/module-3-fixture-run/
