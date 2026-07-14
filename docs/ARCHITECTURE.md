@@ -136,23 +136,82 @@ diagnosis itself) — it is not a hypothetical concern, it is a rule earned by t
 Module 2 never discovers or infers competitors on its own (design spec §3.2). Cross-site
 comparison happens later, in Stage 3's reasoning, never inside acquisition.
 
+## What exists today (v0.3.0 — + Module 3)
+
+```
+ai-design-studio/
+├── skills/
+│   └── studio-orchestrator/
+│       ├── SKILL.md                       (Sequencing extended to 8 steps)
+│       └── references/
+│           ├── art-director.md            (new — mood, rhythm, hierarchy, visual metaphor)
+│           ├── ux-architect.md            (new — information architecture, flows, screens)
+│           ├── visual-director.md         (new — color, type, component language, spacing)
+│           └── production-planner.md      (new — asset list, component inventory, content, deps)
+├── tests/
+│   └── fixtures/module-3/concept-fixture.md     (Level 2 deterministic fixture, SaaS project)
+└── project-workspace/
+    └── module-3-fixture-run/              (permanent live-validation record, brief.md + concept.md)
+```
+
+Module 3 adds no new skill and no subagents — it is a pure extension of `studio-orchestrator`'s
+existing Sequencing list, from 4 steps to 8, still inside the same single shared-context
+conversation (ADR-001 unaffected). The four new reference files follow the exact structural
+convention Module 1's six already use (Purpose / When This Runs / Consult Studio Brain / Process /
+Output / Before Handing Off / Consumes / Produces / Hands Off To).
+
+**Art Director and Visual Director are deliberately not merged** (architecture spec §9): Art
+Director sets an unconstrained artistic point of view — mood, rhythm, hierarchy, visual metaphor —
+before any structure exists to constrain it; UX Architect then builds concrete structure (pure
+structure, no styling); Visual Director systemizes the first onto the second into an executable
+visual system, and its own contract requires it to reference both prior sections by name in prose,
+not just cite them (verified live — this cross-reference requirement is structurally enforced by
+`PROJECT_WORKSPACE_CONTRACT.md`, checked by a literal-string presence rule). Production Planner
+compiles all three into an implementation-ready brief scoped to *what* must be built, never *how* —
+no tech-stack names, no file/code structure (verified live and by static grep, both live-validation
+rounds).
+
+**Every important creative/structural decision cites its source** — `(per DNA-###)` when a matching
+Design DNA note exists, `(per P-###)` for a matching principle, `(per [[pattern-slug]])` for a
+matching pattern, or the explicit `(project context — no matching Design DNA or Principle yet)` form
+when none exist (the common case today, since `design-dna/` and `patterns/` are both still
+empty/nonexistent — verified live, both folders handled gracefully, mirroring
+`idea-generation-engine.md`'s existing empty-folder precedent). This is a genuinely new pattern
+Module 3 introduces into `concept.md`'s actual deliverable content — Module 2 already writes
+citations directly into its own deliverable (`Based on: OBS-###` in `report.md`), but Module 1's
+reference files only ground reasoning in `P-###` internally and never write inline citations into
+`brief.md`/`concept.md` themselves. No new confidence taxonomy was introduced alongside it — an
+explicit project-owner correction during design (design spec §4) rejected a proposed
+"DNA-grounded / Principle-only / Unbacked judgment" tiering in favor of this single, uniform
+citation requirement.
+
+**Each mode writes its section to `concept.md` as its own immediate step**, before the next mode
+begins — not deferred until multiple modes are drafted. This was tightened during Module 3's
+whole-branch review after the first live-validation run showed a model batching all four modes'
+output into one write at the end of the session, which would have made Critical Reviewer Level 1's
+per-mode gate unverifiable in practice. A second live-validation run, after the fix, confirmed four
+separate, sequentially-anchored writes.
+
 ## Not yet implemented
 
-Everything below is designed (architecture spec §3, §9, §12-13) but has no code/content yet. See
+Everything below is designed (architecture spec §3, §12-13) but has no code/content yet. See
 [`ROADMAP.md`](ROADMAP.md) for sequencing:
 
-- Art Director, UX Architect, Visual Director, Production Planner thinking modes (Module 3)
 - Frontend Engineer, Design Critique / Accessibility / Performance review subagents (Module 4)
 - Knowledge Extraction subagent (Module 5)
 - `studio-brain/design-dna/` content — folder is empty by design; the studio has no taste before
-  it has shipped work, and Idea Generation Engine is required to treat an empty folder as normal,
-  not an error (verified in live testing)
+  it has shipped work. Both Idea Generation Engine (Module 1) and all four Module 3 modes are
+  required to treat an empty/nonexistent folder as normal, not an error (verified in live testing,
+  Module 1 and Module 3 both).
+- `studio-brain/patterns/` — folder does not exist on disk yet (Brain spec §4.4's taxonomy is
+  defined; no content seeded). UX Architect and Production Planner both handle its absence
+  gracefully (verified live).
 - `studio-brain/experimental/` staging + `brain-review` promotion workflow (Module 5) — no writer
   exists yet, so nothing is ever written into approved Brain folders outside manual seeding
 - Figma and 21st.dev/Magic MCP integrations — invoked later by Visual Director / Frontend Engineer.
   Module 2's `chrome-devtools` MCP server is the first MCP integration, but a narrow, acquisition-
   scoped one; Figma/Magic are a different, later category (design-generation tools, not evidence
-  capture).
+  capture). Module 3 introduced no new MCP integration.
 
 ## Core mechanisms (stable, apply to every future module)
 
@@ -173,3 +232,13 @@ Everything below is designed (architecture spec §3, §9, §12-13) but has no co
   should follow the same split: a narrow, observation-only subagent with an absolute fail-fast
   contract on any capability failure (never substitute an alternative implementation, never write
   partial output), feeding a separate reasoning layer that never itself performs the capture.
+- **Per-decision Brain-source citation** (established by Module 3) — any mode making a judgment call
+  the Brain should ground cites its source per statement: `(per DNA-###)`, `(per P-###)`, `(per
+  [[pattern-slug]])`, or an explicit `(project context — ...)` form when nothing matches. Silence is
+  a defect; an honestly-labeled unbacked judgment is not. No separate confidence taxonomy — one
+  citation convention, reused as-is by any future mode with the same need.
+- **Discrete per-mode writes** (tightened by Module 3, after live validation found a real gap) — a
+  mode writes its output to the shared deliverable (`brief.md`/`concept.md`/`report.md`) as its own
+  immediate step, before the next mode begins, not deferred until multiple modes are drafted. This
+  is what makes Critical Reviewer Level 1's per-mode gate (and any future live-validation trace
+  analysis) actually verifiable rather than merely asserted.

@@ -3,14 +3,16 @@
 Canonical live dashboard. Updated automatically after every completed module — do not let this
 drift from reality.
 
-**Last updated:** 2026-07-12 (Module 2 merged and frozen)
+**Last updated:** 2026-07-14 (Module 3 frozen)
 
 ## Current Version
 
-`v0.2.0` — "Website Audit (Module 2)". `v0.1.1` was Module 1's frozen production foundation;
-`v0.2.0` adds Module 2 (two acquisition subagents, a 4-stage reasoning skill, the `report.md`
-contract) on top of it, unchanged. See [`releases/v0.2.0.md`](releases/v0.2.0.md) (and
-[`releases/v0.1.1.md`](releases/v0.1.1.md) for Module 1's freeze).
+`v0.3.0` — "Art Director / UX Architect / Visual Director / Production Planner (Module 3)". `v0.1.1`
+was Module 1's frozen production foundation; `v0.2.0` added Module 2 (two acquisition subagents, a
+4-stage reasoning skill, the `report.md` contract) unchanged; `v0.3.0` extends the Orchestrator's
+own sequence with four new thinking modes, ending at a concrete `## Production Brief`. See
+[`releases/v0.3.0.md`](releases/v0.3.0.md) (and [`releases/v0.2.0.md`](releases/v0.2.0.md),
+[`releases/v0.1.1.md`](releases/v0.1.1.md) for the prior freezes).
 
 ## Change Policy (in effect since the freeze)
 
@@ -23,7 +25,7 @@ and the change must be recorded as its own ADR. Default: preserve stability. See
 
 ## Overall Progress
 
-2 of 5 planned modules complete (40%). See [`ROADMAP.md`](ROADMAP.md) for the full sequence.
+3 of 5 planned modules complete (60%). See [`ROADMAP.md`](ROADMAP.md) for the full sequence.
 
 ## Completed Modules
 
@@ -42,6 +44,17 @@ and the change must be recorded as its own ADR. Default: preserve stability. See
   live-plugin validation that found and closed two genuine architecture gaps, and a second
   independent PR review after merge-readiness. See [`DECISIONS.md`](DECISIONS.md) ADR-014 and
   [`releases/v0.2.0.md`](releases/v0.2.0.md) for the full account.
+- **Module 3 — Art Director / UX Architect / Visual Director / Production Planner** (v0.3.0,
+  implemented directly on `master` — documented process exception, see "Current Active Branch"
+  below). Four new thinking modes extend the Orchestrator's existing sequence past `## Selected
+  Concept` through to a concrete `## Production Brief`, all inside `concept.md`. No new subagents,
+  no new MCP integration, no new artifact file. Zero behavior change to Module 1's actual
+  mechanism (three small text completions to reflect a now-shipped stage, ruled additive evolution,
+  not requiring a new ADR — design spec §11) and zero changes to Module 2. Built via spec → plan →
+  implementation (each independently reviewed), an independent whole-branch review that found and
+  fixed three real issues before freeze, and two rounds of real live-plugin validation — the second
+  specifically re-run to prove the review's process fix worked. See
+  [`releases/v0.3.0.md`](releases/v0.3.0.md) for the full account.
 
 ## Modules In Progress
 
@@ -49,10 +62,11 @@ None.
 
 ## Planned Modules
 
-- **Module 3 — Art Director / UX Architect / Visual Director / Production Planner.** Blocked on:
-  manual Design DNA seeding (real prerequisite, not automatic). **Not yet approved to start** —
-  awaiting explicit user go-ahead (see "Next Recommended Step" below).
-- **Module 4 — Frontend Engineer + QA Subagents.** Blocked on: Module 3.
+- **Module 4 — Frontend Engineer + QA Subagents.** Blocked on: nothing architecturally (Module 3
+  now provides a production-ready brief to consume). **Not yet approved to start** — awaiting
+  explicit user go-ahead (see "Next Recommended Step" below). Must follow the standard
+  feature-branch → PR → merge workflow (ADR-009) — Module 3's direct-to-`master` implementation was
+  an explicitly documented one-off exception, not a new precedent.
 - **Module 5 — Studio Brain Learning Loop.** Blocked on: ≥1 real completed project via Modules 1-4.
 
 Full detail (objective, dependencies, completion criteria, scope, architectural impact) for each:
@@ -60,29 +74,34 @@ Full detail (objective, dependencies, completion criteria, scope, architectural 
 
 ## Current Architecture
 
-One Orchestrator skill (`skills/studio-orchestrator/SKILL.md`) sequences thinking modes in a
-single shared-context conversation — no subagents in Module 1 by design. Brain reads are
-index-first (see Studio Brain Status below). The contract between Thinking Modes is now an
-explicit document, not an implicit convention — see
-[`PROJECT_WORKSPACE_CONTRACT.md`](PROJECT_WORKSPACE_CONTRACT.md), which now also owns `report.md`'s
-contract (Module 2). Module 2 adds a second skill (`skills/website-audit/`) and the system's first
-subagents, behind an explicit acquisition/reasoning boundary — see `ARCHITECTURE.md`'s "Core
-mechanisms" for the pattern every future subagent-adding module should follow. Full detail:
-[`ARCHITECTURE.md`](ARCHITECTURE.md). Frozen target design: architecture spec + Brain spec (see
-`docs/superpowers/specs/`).
+One Orchestrator skill (`skills/studio-orchestrator/SKILL.md`) sequences 8 thinking modes in a
+single shared-context conversation — still zero subagents in the Orchestrator's own sequence
+(ADR-001), through Module 3. Brain reads are index-first (see Studio Brain Status below). The
+contract between Thinking Modes is now an explicit document, not an implicit convention — see
+[`PROJECT_WORKSPACE_CONTRACT.md`](PROJECT_WORKSPACE_CONTRACT.md), which now owns `brief.md`,
+`concept.md` (8 sections across Modules 1 and 3), and `report.md`'s (Module 2) contracts. Module 2
+adds a second skill (`skills/website-audit/`) and the system's first subagents, behind an explicit
+acquisition/reasoning boundary — see `ARCHITECTURE.md`'s "Core mechanisms" for the pattern every
+future subagent-adding module should follow. Module 3 adds no new skill and no subagents — it
+extends `studio-orchestrator`'s existing Sequencing list from 4 steps to 8, and introduces a
+per-decision Brain-source citation convention (`(per DNA-###)` / `(per P-###)` / `(per
+[[pattern-slug]])` / explicit project-context) as the pattern for any future mode making a judgment
+call the Brain should ground. Full detail: [`ARCHITECTURE.md`](ARCHITECTURE.md). Frozen target
+design: architecture spec + Brain spec (see `docs/superpowers/specs/`).
 
 ## Studio Brain Status
 
-Read-only in Module 1 (no write/promotion path until Module 5). Content:
+Read-only in Modules 1 and 3 (no write/promotion path until Module 5). Content:
 
 | Category | Count | Status | Index |
 |---|---|---|---|
 | Manifesto | 1 (singleton) | approved | n/a (singleton, read in full every session) |
-| Principles | 8 | approved | `principles/_index.md` |
+| Principles | 8 | approved, zero carry any of Module 3's 4 new `#stage` tags yet | `principles/_index.md` |
 | Decision Framework Criteria | 7 | approved | `decision-framework/criteria/_index.md` |
 | Decision Framework Project Types | 3 (local-service, saas, creative-agency) | approved | `decision-framework/project-types/_index.md` |
 | Inspiration Reference notes | 2 (Linear.app, Pentagram) | approved | `inspiration/_index.md` |
-| Design DNA | 0 | empty by design — Module 3 prerequisite | none yet — add one when this folder gets real content |
+| Design DNA | 0 | empty by design — Module 3's real prerequisite for citing real notes | none yet — add one when this folder gets real content |
+| Patterns | 0 | folder does not exist on disk yet — Module 3's `ux-architect.md`/`production-planner.md` handle this as normal, verified live | none yet |
 | Note-type templates | 8 | experimental (correct default for blank skeletons) | n/a |
 
 Indexes are hand-maintained markdown tables (id/title/tags/summary/when-to-use/related) — no
@@ -92,15 +111,16 @@ first and open full notes only for relevant entries, instead of scanning the who
 
 ## Implemented Skills
 
-- `studio-orchestrator` — Module 1. 1 `SKILL.md` + 7 reference files.
+- `studio-orchestrator` — Modules 1 + 3. 1 `SKILL.md` + 11 reference files (7 from Module 1 + 4 new
+  in Module 3).
 - `website-audit` — Module 2. 1 `SKILL.md` + 4 stage reference files.
 
 ## Implemented Thinking Modes
 
-Business Consultant, Discovery, Strategy, Creative Director (4 of 8 in the full architecture — Art
-Director, UX Architect, Visual Director, Production Planner are Module 3). Website Audit's 4 stages
-(Scope & Context, Evidence Review, Synthesis & Recommendations, Report Assembly) are a separate
-reasoning pipeline, not additional thinking modes in the Orchestrator's sequence.
+All 8 of the full architecture: Business Consultant, Discovery, Strategy, Creative Director
+(Module 1), Art Director, UX Architect, Visual Director, Production Planner (Module 3). Website
+Audit's 4 stages (Scope & Context, Evidence Review, Synthesis & Recommendations, Report Assembly)
+are a separate reasoning pipeline, not additional thinking modes in the Orchestrator's sequence.
 
 ## Implemented Subagents
 
@@ -142,8 +162,11 @@ learning loop; nothing writes to the Brain yet.
 Business Consultant → Discovery → Strategy → Creative Director
                                                  ├─ Idea Generation Engine
                                                  └─ evaluation → Critical Reviewer L2 → Decision Framework
+                                                        ↓
+                                    Art Director → UX Architect → Visual Director → Production Planner
 ```
-Ends after concept selection. Art Director onward (production-ready output) is Module 3+.
+Ends at a concrete `## Production Brief`. Frontend Engineer (code generation, Module 4) is next in
+sequence but not yet built.
 
 ## Current Website Audit Pipeline
 
@@ -166,9 +189,16 @@ written `report.md`; no finding is auto-promoted into Studio Brain (that path is
   correctly fail fast instead. The image-first path was independently verified fully green, live.
   Worth a real run on an unaffected machine before Module 4 depends on this acquisition pattern
   further.
-- `studio-brain/design-dna/` is empty — Creative Director/Idea Generation Engine handle this
-  gracefully (verified live), but Module 3 cannot start producing real artistic direction until
-  it's manually seeded.
+- `studio-brain/design-dna/` and `studio-brain/patterns/` are both still empty/nonexistent — Art
+  Director, UX Architect, Visual Director, and Production Planner all handle this gracefully
+  (verified live, twice), correctly falling back to the honest `(project context — no matching
+  Design DNA or Principle yet)` citation form. Module 3 produces real, concrete artistic/structural
+  judgment today (verified live) — what it cannot yet do is cite real seeded Brain sources, since
+  none exist. Manual seeding remains a real prerequisite for that specific demonstration.
+- Neither of Module 3's two live-validation runs exercised the Decision Framework for a granular,
+  non-concept-level choice (each mode's Decision Framework step is optional, triggered only "when a
+  real named choice exists" — the fixture project didn't surface one). `ROADMAP.md`'s originally-
+  stated Module 3 completion criterion around this is accordingly still open, not demonstrated.
 - Studio Brain cannot grow from real project experience yet (read-only until Module 5).
 - Only 3 Decision Framework project types exist (local-service, saas, creative-agency) — the list
   is meant to grow (architecture spec §7) but currently covers a narrow slice of real client types
@@ -245,6 +275,11 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
   to specific principles. Machine traversal of relationships (vs. reading prose or using Obsidian's
   UI) is weaker than it should be as a result.
 - No mid-mode interruption/resume handling (see Known Limitations above).
+- **Citation-form and cross-reference-by-name validation (Module 3's `PROJECT_WORKSPACE_CONTRACT.md`
+  rules for `## Artistic Direction`/`## UX Structure`/`## Visual System`/`## Production Brief`) is
+  currently a manual grep/reading check, not an automated `validate_brain_note.py` extension** —
+  same class of gap as Module 1's tag-mirroring debt and Module 2's original substring-based section
+  checks. Flagged during Module 3's implementation planning as an open item, not resolved.
 - **Plugin Installation & Developer Quickstart is undocumented.** Confirmed during a 2026-07-13
   architecture Q&A: opening this repo as an ordinary working directory registers no plugin skills
   at all — `claude --plugin-dir <repo>` (or an equivalent plugin install) is not a dev-only test
@@ -370,9 +405,10 @@ Carried forward from architecture spec §14, plus two real ones Module 2 surface
   Knowledge Extraction, most directly — Module 2 added zero Brain content) if not addressed in the
   validator before then — each new note type/seed content batch is another chance to repeat the
   same defect class.
-- **Design DNA seeding is manual and unverified in practice** — Module 3 depends on the user
-  actually doing this seeding well; no tooling exists yet to check the seeded notes for quality
-  before Art Director starts consuming them.
+- **Design DNA seeding is manual and unverified in practice** — Module 3 now runs and produces real
+  artistic/structural judgment on project context alone (verified live), but no real client
+  engagement has yet exercised Module 3 with actual seeded Design DNA notes present. No tooling
+  exists yet to check the seeded notes for quality before Art Director starts consuming them.
 - **No CI/automation** — all validation (structural + live-plugin) is currently run manually, on
   demand. A regression in a future module's path handling (the exact class of bug ADR-008 fixed)
   would not be caught automatically today. Module 2's live validation (8 real `claude --plugin-dir`
@@ -381,50 +417,66 @@ Carried forward from architecture spec §14, plus two real ones Module 2 surface
 
 ## Next Recommended Step
 
-Module 3 (Art Director / UX Architect / Visual Director / Production Planner) is next in sequence,
-but **not yet approved to start** — explicit user instruction. Still blocked on manual Design DNA
-seeding regardless (real prerequisite, not automatic — see `ROADMAP.md`). When approved, begins
-with `superpowers:brainstorming` per the same process Modules 1 and 2 followed, not straight to a
-plan or implementation.
+Module 4 (Frontend Engineer + QA Subagents) is next in sequence, but **not yet approved to start**
+— explicit user instruction. When approved, begins with `superpowers:brainstorming` per the same
+process Modules 1, 2, and 3 followed, not straight to a plan or implementation. Must use the
+standard feature-branch → PR → merge workflow (ADR-009) — see "Current Active Branch" below for why
+this matters more than usual for Module 4 specifically.
 
 ## Current Active Branch
 
-`master` (Module 1 and Module 2 both fully merged; both modules' feature branches and worktrees
-already cleaned up — `module-1-studio-orchestrator` at Module 1's freeze,
-`module-2-website-audit` after PR #1 merged).
+`master`. Module 1 and Module 2 were both fully merged via the standard workflow (feature branch →
+PR → merge; both modules' feature branches and worktrees already cleaned up —
+`module-1-studio-orchestrator` at Module 1's freeze, `module-2-website-audit` after PR #1 merged).
+
+**Documented process exception — Module 3.** Module 3 (Art Director / UX Architect / Visual
+Director / Production Planner) was implemented directly on `master`, across 16 commits, with no
+feature branch and no PR. This was not a deliberate architectural choice — it was a process step
+that was simply not taken. Found and named during Module 3's independent whole-branch review; the
+project owner's explicit decision (2026-07-14) was to record this as a documented exception rather
+than rewrite Git history to retroactively match the ideal process: `git commit --amend`/rebase onto
+a synthetic branch after the fact would have replaced real history with a fabricated one, which is
+worse than an honestly-labeled deviation. **This is a one-off exception, not a new precedent** — the
+standard feature-branch → PR → merge workflow (ADR-009) resumes starting with Module 4.
 
 ## Current Milestone
 
-v0.2.0 shipped, Module 2 (Website Audit) merged and frozen. Next milestone: Module 3 kickoff (not
-yet started, awaiting explicit approval).
+v0.3.0 shipped, Module 3 (Art Director / UX Architect / Visual Director / Production Planner)
+frozen. Next milestone: Module 4 kickoff (not yet started, awaiting explicit approval).
 
 ## Last Architectural Decisions
 
-See [`DECISIONS.md`](DECISIONS.md) for full ADRs. Most recent: ADR-014 (a live-trace
-misattribution, self-corrected — subagent tool calls interleave into the parent's
-`--output-format json` trace by position, not by presence; the resulting defensive hardening
-commit was kept on its own merits regardless), ADR-013 (post-freeze change policy: evidence-driven,
-not idea-driven), ADR-012 (centralize the Project Workspace Contract), ADR-011 (lightweight
-per-folder Brain index, markdown only — no database, no search engine), ADR-010 (require real
-live-plugin validation before merging any module).
+See [`DECISIONS.md`](DECISIONS.md) for full ADRs. Most recent: ADR-015 (client project artifacts
+move out of the plugin repository — architectural decision recorded, migration not yet
+implemented), ADR-014 (a live-trace misattribution, self-corrected — subagent tool calls interleave
+into the parent's `--output-format json` trace by position, not by presence; the resulting
+defensive hardening commit was kept on its own merits regardless), ADR-013 (post-freeze change
+policy: evidence-driven, not idea-driven), ADR-012 (centralize the Project Workspace Contract),
+ADR-011 (lightweight per-folder Brain index, markdown only — no database, no search engine).
+**No new ADR was created for Module 3** — the project owner explicitly ruled its text completions to
+existing frozen files (Critical Reviewer's mode enumeration, Creative Director's stale boundary
+text, SKILL.md's Sequencing) are additive evolution completing an enumeration a now-shipped module
+makes stale, not a new architectural decision (design spec §11).
 
 ## Recent Changes
 
-- Module 2 (Website Audit) implemented via subagent-driven development (14 tasks, each
-  independently reviewed), an independent whole-branch review (0 Critical/Major after fixes), 8
-  rounds of real `claude --plugin-dir` live validation that found and closed two genuine
-  architecture gaps (a subagent self-substituting an alternative implementation instead of failing
-  fast; the Orchestrator bypassing the acquisition-subagent boundary on a capability failure), and
-  a second independent PR review (0 Critical/Major) before merge.
-- Discovered and fixed, mid-effort: `origin/master` on GitHub had never received Module 1's actual
-  implementation (only early planning commits) — confirmed safe (a strict ancestor of local
-  `master`) and fast-forward pushed before creating/reviewing Module 2's PR, so the PR diffed
-  cleanly against Module 2's real changes only.
-- Merged Module 2 to `master` via merge commit (`gh pr merge --merge`, PR #1 kept open-but-merged
-  as the permanent review record); feature branch and worktree deleted, both locally and remotely.
-- Freeze pass: fixed the second PR review's two Minor validator gaps (duplicate `OBS-###` IDs,
-  zero-viewport acquisition bundles both now rejected); updated this file, `CHANGELOG.md`,
-  `ARCHITECTURE.md`, `ROADMAP.md`; tagged `v0.2.0`.
+- Module 3 (Art Director / UX Architect / Visual Director / Production Planner) implemented via
+  spec → plan → implementation, each independently reviewed, following an independent whole-branch
+  review that found and fixed three real issues before freeze: an inaccurate claim about Module 1's
+  citation precedent (`art-director.md`), a sequencing-fidelity gap where all four modes' output was
+  batched into one write instead of four discrete per-mode writes, and a stale "Module 1 is
+  read-only" note in `SKILL.md`.
+- Two rounds of real `claude --plugin-dir` live validation (ADR-010) against a dedicated
+  `project-workspace/module-3-fixture-run/` workspace (never touching the frozen `acme-plumbing`
+  example) — the second re-run specifically to prove the sequencing-fidelity fix worked: it produced
+  4 separate, sequentially-anchored `Edit` calls where the first run had produced 1 batched call.
+- **Process exception recorded, not repaired:** Module 3 was implemented directly on `master`
+  without a feature branch or PR (see "Current Active Branch" above). Standard workflow resumes at
+  Module 4.
+- Freeze pass: updated this file, `CHANGELOG.md`, `ARCHITECTURE.md`, `ROADMAP.md`; added
+  `releases/v0.3.0.md`; tagged `v0.3.0`. No additional validator or content fixes needed at freeze
+  time — the whole-branch review's three findings were already fixed and re-validated before this
+  pass began.
 
 ## Changelog Summary
 
@@ -434,4 +486,8 @@ path-resolution/output-template bugs and four tag-mirroring bugs found and fixed
 post-merge. v0.1.1: post-audit hardening — Brain index, centralized Project Workspace Contract —
 then frozen. v0.2.0: Module 2 (Website Audit) — two acquisition subagents, a 4-stage reasoning
 skill, the `report.md` contract, a structural validator, a deterministic test fixture. Zero changes
-to Module 1. Full detail: [`CHANGELOG.md`](CHANGELOG.md).
+to Module 1. v0.3.0: Module 3 — four new thinking modes (Art Director, UX Architect, Visual
+Director, Production Planner) extending the Orchestrator through to a concrete `## Production
+Brief`, no new subagents/MCP/artifact file, three real issues found and fixed by an independent
+whole-branch review, implemented directly on `master` as a documented one-off process exception.
+Full detail: [`CHANGELOG.md`](CHANGELOG.md).

@@ -3,6 +3,100 @@
 All notable changes to the AI Design Studio. Format loosely follows [Keep a Changelog](https://keepachangelog.com/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## v0.3.0 — Art Director / UX Architect / Visual Director / Production Planner (Module 3) — 2026-07-14
+
+Third module: four new thinking modes extend the Orchestrator's existing sequence past concept
+selection through to a concrete, implementation-ready `## Production Brief` — all inside the
+existing `concept.md`, no new artifact. No new subagents, no new MCP integration; pure additive
+extension of the single-Orchestrator pattern (ADR-001). Built via spec → plan → implementation
+(each independently reviewed), an independent whole-branch review that found and fixed three real
+issues before freeze, and two rounds of real `claude --plugin-dir` live validation (ADR-010) — the
+second re-run specifically to prove the review's process fix actually closed the gap it found. Full
+account in [`releases/v0.3.0.md`](releases/v0.3.0.md).
+
+### Added
+
+- `skills/studio-orchestrator/references/art-director.md` — sets mood, rhythm, hierarchy, visual
+  metaphor; primary reader of `studio-brain/design-dna/`.
+- `skills/studio-orchestrator/references/ux-architect.md` — information architecture, primary
+  flow(s), key screens/sections, structural rationale; reads `studio-brain/patterns/`.
+- `skills/studio-orchestrator/references/visual-director.md` — systemizes Art Director's direction
+  onto UX Architect's structure into color palette, type scale, component visual language, spacing;
+  secondary reader of `design-dna/`. Must reference both prior sections by name — verified live.
+- `skills/studio-orchestrator/references/production-planner.md` — compiles the pipeline into an
+  implementation-ready brief (asset list, component inventory, content per screen, open
+  dependencies), scoped to *what* must be built, never *how* — no tech-stack names, verified live
+  and by static grep both runs.
+- Four new `concept.md` sections added to `docs/PROJECT_WORKSPACE_CONTRACT.md`: `## Artistic
+  Direction`, `## UX Structure`, `## Visual System`, `## Production Brief` — owner/consumers/format/
+  validation rules for each, matching the existing contract's structure exactly.
+- `tests/fixtures/module-3/concept-fixture.md` — Level 2 deterministic fixture (a SaaS project,
+  deliberately a different project type and Decision Framework weight profile than
+  `acme-plumbing`'s local-service), pre-populated through `## Selected Concept`.
+- `project-workspace/module-3-fixture-run/` — permanent live-validation record (real
+  `claude --plugin-dir` session output), re-generated once after a review fix (see Fixed, below) so
+  the committed record demonstrates the corrected behavior, not the original gap.
+
+### Changed
+
+- `skills/studio-orchestrator/references/critical-reviewer.md` — Level 1's mode enumeration extended
+  to include the four new modes (one line).
+- `skills/studio-orchestrator/references/creative-director.md` — corrected two now-stale claims
+  (found during implementation planning, not anticipated by the accepted design spec) that Module 3
+  "does not run yet"; replaced `## End of Module 1` with `## Hands Off To` pointing at Art Director.
+- `skills/studio-orchestrator/SKILL.md` — frontmatter description, Purpose scope statement,
+  Sequencing extended to 8 steps, `## Ending Module 1` → `## Ending Module 3`, Brain-read file list
+  adds `patterns/*.md`.
+- All three edits above are additive completions of an existing enumeration a now-shipped module
+  makes stale, not a new architectural decision — the project owner explicitly ruled this class of
+  edit does not require its own ADR (design spec §11).
+
+### Fixed
+
+Found during an independent whole-branch review performed before freeze (no PR-based second review
+this time — see Known Issues, below, for why):
+
+- `art-director.md` claimed Module 1 already writes inline `(per P-###)` citations into its
+  deliverable output. Verified against `acme-plumbing` and Module 1's own reference files: `P-###`
+  is only used in internal reasoning-grounding prose there, never written as a citation into
+  `brief.md`/`concept.md`. Only Module 2's `Based on: OBS-###` is a real prior-art precedent for a
+  citation format actually appearing in deliverable content. Corrected the claim.
+- The first live-validation run wrote all four modes' output in a single batched `Edit` call at the
+  end of the session rather than incrementally, one write per mode. Unlike Module 1's modes
+  (naturally gated by interactive user Q&A), Module 3's four modes have no interactivity forcing a
+  turn boundary — nothing prevented the model from drafting all four sections before writing any of
+  them, weakening the evidence that Critical Reviewer Level 1 meaningfully gates each mode before
+  the next begins. Fixed by requiring the write to `concept.md` as its own immediate step in all
+  four reference files' `## Before Handing Off` sections. Re-ran live validation against a reset
+  fixture workspace to confirm: the second run produced four separate, sequentially-anchored `Edit`
+  calls instead of one, directly demonstrating the fix closed the gap.
+- `SKILL.md`'s Brain-write note still said "Module 1 is read-only against the Brain" — stale now
+  that Module 3 shares the same constraint (verified: no new reference file writes to
+  `studio-brain/`). Extended to "Module 1 and Module 3."
+
+### Known Issues
+
+- **Process exception: Module 3 was implemented directly on `master`, without a feature branch or
+  PR**, unlike Module 1 and Module 2's established `branch → PR → merge` workflow (ADR-009). This is
+  a documented deviation, not something retroactively repaired (rewriting already-pushed-adjacent
+  history was judged worse than the deviation itself). The standard feature-branch workflow resumes
+  starting with Module 4 — see `PROJECT_STATUS.md` "Current Active Branch."
+- `studio-brain/design-dna/` is still empty. Every citation in both live-validation runs correctly
+  fell back to the honest `(project context — no matching Design DNA or Principle yet)` form —
+  verified, not assumed — but this means Module 3 has not yet been demonstrated producing output
+  genuinely grounded in seeded Design DNA. Real prerequisite for that demonstration, not a defect.
+- Neither live-validation run exercised the Decision Framework for a granular, non-concept-level
+  choice (Hero A/B, dark/light, etc.) — each of the four new modes' Decision Framework step is
+  optional ("only when a real named choice exists") and the fixture project didn't surface one the
+  model judged worth scoring. `ROADMAP.md`'s originally-stated Module 3 completion criterion
+  (Decision Framework's "second real workout on granular choices") is accordingly not yet
+  demonstrated live — tracked as an open item, not silently claimed done.
+- Citation-form and cross-reference-by-name validation (Task 1's contract rules) is currently a
+  manual grep/reading check, not an automated `validate_brain_note.py` extension — same class of gap
+  Module 1/2 already carry for tag-mirroring and section-heading checks respectively.
+
+---
+
 ## v0.2.0 — Website Audit (Module 2) — 2026-07-12
 
 Second module: two acquisition subagents — the plugin's first subagents — feeding a four-stage

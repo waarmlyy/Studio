@@ -52,36 +52,62 @@ behavior without updating this file, `CHANGELOG.md`, `DECISIONS.md`, and `PROJEC
 
 ## Module 3 — Art Director / UX Architect / Visual Director / Production Planner
 
-**Status:** Planned (blocked on manual Design DNA seeding)
+**Status:** Completed (v0.3.0). Implemented directly on `master` — a documented, one-off process
+exception (no feature branch/PR); see `PROJECT_STATUS.md` "Current Active Branch". The standard
+feature-branch → PR → merge workflow (ADR-009) resumes at Module 4.
 
 - **Objective:** Extend the Orchestrator past concept selection through to a concrete,
   implementation-ready production brief. Art Director sets artistic direction (mood, rhythm,
   hierarchy, visual metaphor) immediately after Creative Director, before structure exists to
   constrain it; Visual Director later systemizes that direction onto the structure UX Architect
-  built (architecture spec §9 — the two are deliberately not merged).
-- **Dependencies:** Module 1. Additionally requires the user to have manually seeded at least a
-  handful of `studio-brain/design-dna/` notes first — the studio has no taste before it has
-  shipped work, so this can't be inferred; architecture spec §14 calls this out as a real
-  prerequisite, not optional polish.
-- **Completion criteria:** Decision Framework gets its second real workout on granular,
-  non-concept-level choices (Hero A/B, video vs photo, dark vs light, animate or not).
-- **Estimated scope:** 4 new thinking-mode reference files + Design DNA seed content.
-- **Architectural impact:** First real use of `design-dna/` (currently empty by design). First
-  time two visually-adjacent modes must stay clearly differentiated in the sequence (§9).
+  built (architecture spec §9 — the two are deliberately not merged, verified live: Visual System
+  explicitly references both Artistic Direction and UX Structure by name).
+- **Dependencies:** Module 1. Manual Design DNA seeding was originally flagged as a real
+  prerequisite (architecture spec §14) — in practice, the design spec's own explicit correction
+  (2026-07-13) reclassified it as a prerequisite for *citing real Design DNA notes*, not for running
+  Module 3 at all: Design DNA's mechanism was specified and built to handle an empty/nonexistent
+  folder as normal, and both live-validation runs confirmed Module 3 produces real, concrete
+  artistic/structural judgment on project context alone, correctly falling back to honest
+  project-context citations. Seeding remains unseeded; Module 3 does not depend on it to function.
+- **Completion criteria (as actually demonstrated, not as originally stated):** A complete run
+  through all four new modes, live, producing correctly-structured, correctly-cited, correctly
+  cross-referenced output with zero tech-stack leakage — verified twice (`claude --plugin-dir`,
+  ADR-010) against a dedicated fixture workspace. **Not yet demonstrated:** the Decision Framework's
+  "second real workout on granular, non-concept-level choices" originally stated here — each mode's
+  Decision Framework step is optional and wasn't triggered by the fixture project in either live
+  run. Tracked as an open item (`PROJECT_STATUS.md` Known Limitations), not silently claimed done.
+- **Estimated scope:** 4 new thinking-mode reference files, 4 new `PROJECT_WORKSPACE_CONTRACT.md`
+  section contracts, 1 test fixture, 1 permanent live-validation record. 10 implementation tasks,
+  16 commits (all directly on `master`). An independent whole-branch review found and fixed 3 real
+  issues before freeze (citation-precedent accuracy, per-mode write discipline, a stale read-only
+  note); the process fix was re-validated with a second live run.
+- **Architectural impact:** First real exercise of `design-dna/`'s empty-folder handling outside
+  Module 1's Idea Generation Engine. First time two visually-adjacent modes must stay clearly
+  differentiated in the sequence (§9) — enforced structurally via a cross-reference-by-name contract
+  rule, not just convention. Introduced the per-decision Brain-source citation convention as a new
+  stable pattern (`ARCHITECTURE.md` Core mechanisms) and tightened "discrete per-mode write" as a
+  requirement any future sequential-mode module should also follow.
 
 ## Module 4 — Frontend Engineer + QA Subagents
 
-**Status:** Planned
+**Status:** Planned. **Not yet approved to start** — explicit user instruction required, per this
+project's established governance (Modules 2 and 3 both required explicit go-ahead before starting).
+Must use the standard feature-branch → PR → merge workflow (ADR-009) — Module 3's direct-to-`master`
+implementation was an explicitly documented one-off exception, not a new precedent.
 
 - **Objective:** Turn Production Planner's brief into real code, gated by Design Critique,
   Accessibility Review, and Performance Review subagents before delivery.
-- **Dependencies:** Module 3 (needs a production-ready brief to consume).
+- **Dependencies:** Module 3 (needs a production-ready brief to consume) — satisfied as of v0.3.0.
 - **Completion criteria:** A real client brief converts to working, reviewed frontend code without
   manual intervention between planning and code generation.
 - **Estimated scope:** 1 code-generation subagent + 3 narrow review subagents.
 - **Architectural impact:** First module that writes application code, not markdown. First use of
   existing generic design skills (premium-landing, ui-ux-pro-max, etc.) as execution tools whose
-  output the studio always critiques, never accepts blindly (architecture spec §3).
+  output the studio always critiques, never accepts blindly (architecture spec §3). Must also design
+  the subagent-Orchestrator reintegration protocol flagged as an open architectural risk since
+  Module 2's freeze (`PROJECT_STATUS.md` Architectural Risks) — no code-writing subagent's output
+  has yet been critiqued by the Orchestrator's continuous conversation the way Module 2's
+  observation-only subagents were.
 
 ## Module 5 — Studio Brain Learning Loop
 
