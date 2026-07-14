@@ -6,7 +6,7 @@ Not a thinking mode, not a subagent — a quality layer every other reference fi
 
 ## Level 1 — Lightweight, After Every Thinking Mode
 
-Run silently before transitioning from any mode (Business Consultant, Discovery, Strategy, Creative Director) to the next. Do not narrate this checklist to the user unless it surfaces something that needs their input.
+Run silently before transitioning from any mode (Business Consultant, Discovery, Strategy, Creative Director, Art Director, UX Architect, Visual Director, Production Planner) to the next. Do not narrate this checklist to the user unless it surfaces something that needs their input.
 
 Ask, against what the current mode just produced:
 1. Do I have enough information to move forward, or am I guessing?
