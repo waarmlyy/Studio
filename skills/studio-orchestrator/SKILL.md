@@ -47,4 +47,4 @@ the user when Creative Director completed it, earlier in the same session.
 
 - Reads: `${CLAUDE_PLUGIN_ROOT}/studio-brain/manifesto.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/principles/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/inspiration/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/design-dna/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/patterns/*.md`, `${CLAUDE_PLUGIN_ROOT}/studio-brain/decision-framework/**/*.md`
 - Writes: `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/brief.md`, `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/concept.md`
-- Never writes to `${CLAUDE_PLUGIN_ROOT}/studio-brain/` — Module 1 is read-only against the Brain (architecture §11, §13). Writing/promotion is Module 5.
+- Never writes to `${CLAUDE_PLUGIN_ROOT}/studio-brain/` — Module 1 and Module 3 are read-only against the Brain (architecture §11, §13). Writing/promotion is Module 5.

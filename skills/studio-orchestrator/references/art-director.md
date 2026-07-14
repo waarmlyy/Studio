@@ -39,14 +39,17 @@ Critical Reviewer Level 1 has passed on it).
 3. Write the artistic direction as four short, specific statements — mood, rhythm, hierarchy, visual
    metaphor (Output, below). Each is a real creative judgment ("confident and unhurried, not
    energetic" — not "modern and clean"), not a placeholder-shaped generality.
-4. **Every statement must end with a citation**, per the studio-wide convention (Module 1 already
-   cites `P-###`; Module 2 already cites `Based on: OBS-###`): `(per DNA-###)` when a matching
-   Design DNA note exists, `(per P-###)` when a matching principle exists, `(per
-   [[pattern-slug]])` when a matching pattern applies, or, when none of those exist — expected to be
-   the common case today, per the Consult Studio Brain section above — the explicit form `(project
-   context — no matching Design DNA or Principle yet)`. Never leave a statement uncited; an
-   unbacked assertion and an honestly-labeled project-context judgment are both acceptable, silence
-   is not (Module 3 design spec §4, §6, §9).
+4. **Every statement must end with a citation.** Module 2 already writes citations directly into its
+   deliverable (`Based on: OBS-###` in `report.md`); Module 1's reference files ground reasoning in
+   `P-###` principles but do not write inline citations into `brief.md`/`concept.md` themselves.
+   Module 3 extends visible, per-statement citation into its own deliverable content, following
+   Module 2's precedent for user-facing citation: `(per DNA-###)` when a matching Design DNA note
+   exists, `(per P-###)` when a matching principle exists, `(per [[pattern-slug]])` when a matching
+   pattern applies, or, when none of those exist — expected to be the common case today, per the
+   Consult Studio Brain section above — the explicit form `(project context — no matching Design DNA
+   or Principle yet)`. Never leave a statement uncited; an unbacked assertion and an
+   honestly-labeled project-context judgment are both acceptable, silence is not (Module 3 design
+   spec §4, §6, §9).
 5. If a genuinely binary artistic choice exists (e.g. documentary-realist photography vs. high-gloss
    commercial imagery as the concept's visual register), it may be scored explicitly via the
    Decision Framework (`references/decision-framework.md`) the same way Creative Director already
@@ -68,8 +71,11 @@ Concept`:
 
 ## Before Handing Off
 
-Run the Critical Reviewer Level 1 self-check (`references/critical-reviewer.md`, Level 1 section)
-silently before moving to UX Architect. If it surfaces something that needs the user's input, ask
+Write `## Artistic Direction` to `concept.md` (Output, above) as its own step, immediately after
+drafting it — do not defer this write until UX Architect, Visual Director, or Production Planner
+have also been drafted. Run the Critical Reviewer Level 1 self-check
+(`references/critical-reviewer.md`, Level 1 section) against the section as actually written,
+silently, before moving to UX Architect. If it surfaces something that needs the user's input, ask
 before continuing; otherwise proceed without narrating the check.
 
 ## Consumes

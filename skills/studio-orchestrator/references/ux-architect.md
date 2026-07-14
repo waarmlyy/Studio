@@ -57,9 +57,12 @@ Direction`:
 
 ## Before Handing Off
 
+Write `## UX Structure` to `concept.md` (Output, above) as its own step, immediately after drafting
+it — do not defer this write until Visual Director or Production Planner have also been drafted.
 Run the Critical Reviewer Level 1 self-check (`references/critical-reviewer.md`, Level 1 section)
-silently before moving to Visual Director. If it surfaces something that needs the user's input,
-ask before continuing; otherwise proceed without narrating the check.
+against the section as actually written, silently, before moving to Visual Director. If it surfaces
+something that needs the user's input, ask before continuing; otherwise proceed without narrating
+the check.
 
 ## Consumes
 
