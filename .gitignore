@@ -6,5 +6,8 @@
 project-workspace/*
 !project-workspace/acme-plumbing/
 !project-workspace/module-3-fixture-run/
+!project-workspace/module-4-fixture-run/
+project-workspace/module-4-fixture-run/frontend/node_modules/
+project-workspace/module-4-fixture-run/frontend/.next/
 
 .superpowers/
