@@ -419,6 +419,23 @@ to triage confidently. **No implementation or planning has begun on any item bel
   implementation-critical design decision remains unresolved before declaring the blueprint
   implementation-ready. Explicitly still declined to design a solution at this stage — this
   split is documented evidence/direction for a future spec, not an approved design.
+  **Third independent confirmation (2026-07-15), across multiple projects, decisions vary but the
+  pattern is identical:** CTA behavior, component selection (grid vs. slider), Hero presentation,
+  responsive behavior, navigation behavior, interaction states, section background assignments,
+  layout decisions, design-token values — all left unresolved while `## Production Brief` still
+  declares the blueprint implementation-ready. **Evidence-threshold assessment against ADR-013
+  (performed 2026-07-15):** Condition 1 ("a real project exposes a limitation the foundation
+  actually has") is satisfied strongly — three independent real projects, a reproducible pattern,
+  not a hypothetical. Condition 2 ("an implemented module cannot be built cleanly on top of the
+  existing foundation") is satisfied in spirit via three repeated handoff simulations, with the
+  honest caveat that Module 4 does not literally exist yet to test this as a built fact. Conditions
+  3 (maintainability) and 4 (scalability) are not implicated and were not forced to fit. **Verdict:
+  the evidence threshold is met** — at least one qualifying condition holds, which is what ADR-013
+  requires. Per explicit instruction, this now proceeds toward the normal architecture process
+  (ADR → design spec → implementation plan), but a root-cause analysis is being done first, before
+  any ADR is drafted — see the project owner's own conversation record for that analysis once
+  complete. The separately-tracked "final holistic self-review" item (above) remains at a single
+  observation and is not being merged into this decision.
 
 ## Open Questions
 

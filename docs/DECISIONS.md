@@ -10,6 +10,166 @@ Newest first.
 
 ---
 
+## ADR-016 — Module 3's completion criteria do not guarantee an implementation-ready blueprint (problem confirmed; solution not yet designed)
+
+**Date:** 2026-07-15
+
+**Context:** Module 3 (Art Director / UX Architect / Visual Director / Production Planner) shipped
+as `v0.3.0` and is treated with the same "frozen, evidence-driven change only" standing ADR-013
+originally defined for Module 1, per established project practice since Module 2's own freeze (see
+`PROJECT_STATUS.md`, `releases/v0.2.0.md`, `releases/v0.3.0.md`). Module 3's own stated design
+intent — `docs/PROJECT_WORKSPACE_CONTRACT.md`'s `## Production Brief` entry and
+`releases/v0.3.0.md` both describe Production Planner's output as "the final Module 3 deliverable"
+and implementation-ready for a future Module 4 (Frontend Engineer) — is evaluated here against
+real-usage evidence suggesting that intent is not currently guaranteed by the module's own
+mechanisms.
+
+**Observations (confirmed):**
+
+Real-usage evidence — three independent occurrences, one project owner, real client engagements,
+recorded in `PROJECT_STATUS.md` "Real-Usage Feedback (Pending Triage)" § Module 3:
+
+1. 2026-07-15 (first): a simulated Module 4 handoff found a hypothetical Frontend Engineer
+   correctly separating true client dependencies (photos, messaging links, logo assets,
+   testimonials) from a second category it could not proceed without: proof strip layout (grid vs.
+   slider), desktop Hero sizing strategy (`100svh` vs. auto-height), border radius (4px vs. 8px), a
+   specific button's brand color (Telegram), section separation strategy, and a sticky CTA's
+   visibility rule.
+2. 2026-07-15 (second): confirmed again, described more generally — component choice, individual
+   UX decisions, some design tokens, and other implementation-critical details left unresolved.
+3. 2026-07-15 (third): confirmed a third time, across multiple projects, a different specific set
+   each time but the same pattern — CTA behavior, component selection, Hero presentation,
+   responsive behavior, navigation behavior, interaction states, section background assignments,
+   layout decisions, design-token values.
+
+Direct file observations (verified by reading the current, shipped content, 2026-07-15):
+
+4. `docs/PROJECT_WORKSPACE_CONTRACT.md`'s validation rules for all four Module 3 sections (`##
+   Artistic Direction`, `## UX Structure`, `## Visual System`, `## Production Brief`) check only
+   citation-presence per bullet and cross-reference-by-name between sections. None checks
+   completeness or resolution of the content itself.
+5. `skills/studio-orchestrator/references/ux-architect.md`'s and `.../visual-director.md`'s Output
+   templates are each a fixed set of 4 prose bullets (`Information architecture / Primary flow(s) /
+   Key screens/sections / Structural rationale`; `Color palette / Type scale / Component visual
+   language / Spacing`) — each bullet is one summary statement, not an enumerated per-component
+   decision log.
+6. `skills/studio-orchestrator/references/production-planner.md` is the only one of the four new
+   reference files whose Process step explicitly enumerates concrete, named components ("Component
+   inventory... e.g. a sticky mobile CTA bar, a proof-strip module, a multi-step quote form").
+7. Per `skills/studio-orchestrator/SKILL.md`'s Sequencing, Production Planner runs last of the four
+   new modes (step 8 of 8).
+8. `production-planner.md`'s Process step 6 requires flagging only client-supplied open
+   dependencies (e.g. photography, copywriting) as `Open dependencies`; nothing in its Process or
+   Output requires verifying that no internally-owned design decision remains unresolved.
+9. `production-planner.md`'s `## Produces` states its output is "the final Module 3 deliverable"
+   unconditionally, with no completeness gate attached.
+10. `skills/studio-orchestrator/references/critical-reviewer.md` Level 1's 7 self-check questions
+    (run after every mode, including Production Planner) ask about information sufficiency,
+    unflagged assumptions, dismissed alternatives, business-goal alignment, principle alignment,
+    genericness, and whether to ask the client — none is phrased as a check for unresolved
+    implementation-critical decisions.
+11. `critical-reviewer.md` Level 2 (the system's only deep, multi-angle adversarial review) is
+    scoped to run once, at Creative Director's concept-selection point, and — per `SKILL.md`'s own
+    Sequencing text — is never re-invoked after Art Director, UX Architect, Visual Director, or
+    Production Planner.
+
+**Interpretation (hypothesis, not proven):**
+
+The most likely root cause is the absence of an explicit completion criterion defining what
+"implementation-ready" actually means. No rule anywhere in Module 3 — not in any of the four
+reference files, not in the contract, not in Critical Reviewer — states that a blueprint cannot be
+considered complete while an implementation-critical design decision remains unresolved.
+
+Observations 5-11 appear to be consequences of that single missing criterion rather than
+independent causes: categorical (non-exhaustive) Output schemas, Production Planner's compile-only
+mandate without a verification responsibility, the contract's form-only validation rules, and
+Critical Reviewer's missing question and non-recurring Level 2 are each individually consistent
+with "nobody ever specified this must be checked," and no evidence gathered so far requires a
+separate, independent explanation for any of them. This is the most economical explanation of the
+observations above, not an empirically isolated causal chain — it has not been tested by, for
+example, adding the missing criterion and confirming the other gaps close as a result.
+
+Separately: observations 6 and 7 (Production Planner is the only mode with full visibility into the
+enumerated component list, and it runs last) are themselves confirmed facts, not interpretation;
+the further inference that a completeness check could only be structurally located at or after that
+point in the sequence is part of the interpretation above, not an independently observed fact.
+
+**Decision:** This satisfies ADR-013's qualifying condition 1 (a real project — three independent
+real projects — exposes a limitation the foundation actually has, confirmed, reproducible, not
+hypothetical) and, more weakly, condition 2 (three repeated handoff simulations consistently show a
+hypothetical Module 4 cannot proceed cleanly, though Module 4 does not yet exist to confirm this
+against a real implementation). Conditions 3 and 4 are not implicated and are not claimed here.
+
+Per that evidence bar, this ADR decides that **Module 3's completion criteria are a confirmed, real
+architectural problem worth entering the normal architecture process** — not that a specific fix is
+adopted. **This ADR records the existence of the architectural problem, not the correctness of any
+particular root-cause hypothesis.** The completion-criteria explanation in "Interpretation" above is
+the leading working hypothesis — the one considered most likely given the observations gathered so
+far — but it is explicitly not adopted as settled fact by this decision; evaluating, confirming, or
+revising it is part of the design-spec phase, not concluded here. Consistent with the project
+owner's explicit instruction, this ADR is deliberately solution-agnostic:
+
+- It does **not** decide where a completion check should live (Production Planner, the contract,
+  Critical Reviewer, a new mechanism, or some combination).
+- It does **not** decide whether UX Architect, Visual Director, and Production Planner's own
+  Process/Output content should change, or by how much.
+- It does **not** adopt the responsibility split (UX Architect: structural/interaction decisions;
+  Visual Director: visual/design-token decisions; Production Planner: verification) the project
+  owner separately agreed to as directionally reasonable (`PROJECT_STATUS.md`, 2026-07-15) — that
+  remains recorded real-usage-informed direction for a future design spec to evaluate, not an
+  architectural decision made by this ADR.
+
+The next step, when separately authorized, is a design spec following the same process Module 3's
+own design used: analyze, define scope/responsibilities/inputs/outputs/contracts, produce a
+complete spec, stop for review — which is where a specific solution gets chosen, not here.
+
+**Scope of impact (candidate surface area only — nothing here is a committed change):**
+
+- `skills/studio-orchestrator/references/ux-architect.md`, `visual-director.md`,
+  `production-planner.md` — Process/Output sections are the most likely candidates for a future
+  change, per observations 5-6.
+- `docs/PROJECT_WORKSPACE_CONTRACT.md` — the four Module 3 section contracts' validation rules are
+  the most likely candidate for a new completeness-related rule, per observation 4.
+- `skills/studio-orchestrator/references/critical-reviewer.md` — Level 1's question list and/or
+  Level 2's single-invocation scoping are candidates, per observations 10-11.
+- `docs/superpowers/specs/2026-07-13-module-3-design.md` (the accepted design spec) would need a
+  companion or amendment documenting this addition, per this project's own precedent (ADR-012
+  required contract/reference files never drift apart; the same discipline should apply to spec vs.
+  shipped behavior).
+- Not yet known to be affected: Module 1, Module 2, and the Decision Framework's own mechanism — no
+  observation above implicates any of them.
+
+**Alternatives considered:**
+- **Wait for more real-usage evidence before opening this to the architecture process.** Rejected —
+  three independent confirmations across different real client projects is considered sufficient to
+  enter the architecture process, consistent with this project's own established practice for
+  triggering ADR-013 review (compare: ADR-008 and ADR-014 were each acted on from a single
+  live-validation finding).
+- **Treat this as a reference-file wording fix, made ad hoc without a full ADR.** Rejected — the
+  pattern is structural (spans four reference files, the contract, and the Quality Layer
+  simultaneously, per observations 4-11), not a single sentence's wording; and Module 3 is a frozen
+  module under the project's own established governance, which requires evidence-driven change to
+  go through an ADR, not an ad hoc edit.
+
+**Consequences:** No code or reference-file changes are made by this ADR. Module 3 (frozen since
+`v0.3.0`) remains unchanged until a dedicated design spec is written, reviewed, and approved,
+followed by an implementation plan, following the same cycle every prior module used.
+`docs/ROADMAP.md` and `docs/PROJECT_STATUS.md`'s "Completed Modules"/"Current Version" sections are
+intentionally left untouched by this ADR; `PROJECT_STATUS.md`'s existing Real-Usage Feedback entry
+(already recorded) is the evidentiary basis referenced here, not re-written by this ADR.
+
+**Future implications:** Any future design spec addressing this problem should treat the
+interpretation above as a working hypothesis to validate or revise, not a settled fact — if the
+design spec process itself invalidates the completion-criteria hypothesis (e.g. finds a different,
+more specific mechanism actually explains the pattern), that should be recorded as a correction to
+this ADR's reasoning, not silently overridden, per this project's own established practice of
+correcting rather than rewriting the record (see ADR-014's own self-correction as precedent). The
+three recorded real-usage observations remain the evidentiary anchor for whatever solution is
+eventually designed — a future spec should be checked against all three, not just the most detailed
+(first) one.
+
+---
+
 ## ADR-015 — Client project artifacts move out of the plugin repository; the Studio becomes a reusable engine, not a permanent workspace
 
 **Date:** 2026-07-13
