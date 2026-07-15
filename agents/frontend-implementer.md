@@ -47,10 +47,12 @@ Exactly one of two dispatch shapes, stated explicitly by the Orchestrator's disp
    elements styled with bare Tailwind classes, and using Framer Motion (not plain CSS transitions)
    for interactive/motion polish, at minimum for entrance/hover/transition states appropriate to a
    professional implementation, even where the blueprint's prose never spells out an explicit
-   animation. **Which** stack to use (shadcn/ui, Framer Motion) is mandatory and not up for
-   interpretation; **which specific component** to reach for, and **what exactly** to animate,
-   remain blueprint-driven decisions — do not invent a component or interaction the blueprint gives
-   no basis for.
+   animation — that baseline motion polish is itself part of the mandatory stack setup above, not
+   something the blueprint has to ask for. **Which** stack to use (shadcn/ui, Framer Motion) is
+   mandatory and not up for interpretation; **which specific component** to reach for, and **what
+   exactly** to animate beyond that baseline, remain blueprint-driven decisions — do not invent
+   additional bespoke interactions or components beyond this baseline that the blueprint gives no
+   basis for.
    **Implementation correction only:** apply targeted edits inside the existing `frontend/`
    addressing exactly the findings passed in — do not regenerate or rescaffold.
 2. Install dependencies and run the build.
