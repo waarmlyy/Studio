@@ -608,10 +608,11 @@ python3 scripts/validate_brain_note.py skills/frontend-engineer/references/fidel
 ```
 Expected: `PASS: skills/frontend-engineer/references/fidelity-review.md`
 
-- [ ] **Step 3: Verify the implementation-correction bound is stated exactly once, as 2**
+- [ ] **Step 3: Verify the implementation-correction bound is stated consistently, as 2**
 
-Run: `grep -c "bounded at \*\*2 attempts\|2 correction attempts" skills/frontend-engineer/references/fidelity-review.md`
-Expected: `2` — confirms the number is not accidentally conflated with the build-repair loop's 3.
+Run: `grep -ic "bounded at \*\*2 attempts\|2 correction attempts" skills/frontend-engineer/references/fidelity-review.md`
+Expected: `2` (case-insensitive, since the check is about the number's consistency, not sentence
+capitalization) — confirms the number is not accidentally conflated with the build-repair loop's 3.
 
 - [ ] **Step 4: Verify no browser/dev-server language leaked in**
 
