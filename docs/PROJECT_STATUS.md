@@ -363,6 +363,31 @@ to triage confidently. **No implementation or planning has begun on any item bel
   tagging pattern (`## Recommendations`, `PROJECT_WORKSPACE_CONTRACT.md`) that Module 1 has no
   equivalent of — one candidate resolution is porting that pattern rather than inventing a new one.
 
+### Module 3 — Art Director / UX Architect / Visual Director / Production Planner
+
+- **2026-07-15 — A final holistic self-review of the complete blueprint, after Production Planner
+  and before Module 4 handoff.** Real usage: after running Module 3 end to end on an actual client
+  project, the pipeline worked well, but the project owner wants one more pass that evaluates the
+  four sections together as a single whole, not mode by mode. Example questions given: is the page
+  structure optimal for conversion; is every section necessary; is there unnecessary repetition; is
+  the strongest customer benefit presented early enough; is there a better ordering of sections; are
+  there weak or unsupported claims; are there missing trust elements; is the CTA strategy consistent
+  throughout the page; is this something an experienced agency would confidently deliver. Explicitly
+  scoped to **improvement suggestions only, not a redesign** — if nothing important is found, it
+  should state plainly that the blueprint is ready for Module 4.
+  Closest existing hook: Critical Reviewer Level 2 (`critical-reviewer.md`) already runs a deep,
+  multi-angle review at one specific point in the pipeline — after Creative Director narrows to 2-3
+  concept candidates, before selection — invoking the Decision Framework alongside it. This feedback
+  describes a structurally similar posture (a deep, holistic pass, not Level 1's lightweight
+  per-mode self-check) but at a different point (after all four Module 3 modes complete, evaluating
+  the finished blueprint as a whole) and with a different output shape (prose improvement
+  suggestions or an explicit "ready" statement, not a weighted score or a candidate selection). Not
+  yet clear whether this should reuse Level 2's mechanism directly, be a new Level 3, or be its own
+  narrower gate — that's an open design question for whenever this gets triaged into a spec, not
+  decided here. **The project owner has explicitly asked for an evaluation of whether this should
+  become a permanent (mandatory) part of Module 3's sequence or remain an optional review step** —
+  see the project owner's own conversation record for that discussion; no decision has been made.
+
 ## Open Questions
 
 Carried forward from architecture spec §14, plus two real ones Module 2 surfaced:
