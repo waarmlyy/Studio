@@ -614,10 +614,16 @@ Run: `grep -ic "bounded at \*\*2 attempts\|2 correction attempts" skills/fronten
 Expected: `2` (case-insensitive, since the check is about the number's consistency, not sentence
 capitalization) — confirms the number is not accidentally conflated with the build-repair loop's 3.
 
-- [ ] **Step 4: Verify no browser/dev-server language leaked in**
+- [ ] **Step 4: Verify no browser/dev-server usage leaked in — only the explicit scope boundary
+      may mention these terms**
 
 Run: `grep -niE "browser|dev server|localhost|lighthouse|screenshot" skills/frontend-engineer/references/fidelity-review.md`
-Expected: no output — Fidelity Review is explicitly code-level only (design spec §1, §5.2).
+Expected: exactly one match, and it must be the Purpose section's explicit boundary statement
+("never a browser, never a dev server") — a negation establishing that Fidelity Review is
+code-level only (design spec §1, §5.2), not an instruction to actually use one. A bare "no output"
+expectation can't distinguish that legitimate negation from real scope creep; read the matched
+line to confirm which one it is. Any match that is NOT this negation (e.g. an instruction to run,
+open, or check something in a browser/dev server) is a real defect.
 
 - [ ] **Step 5: Commit**
 
