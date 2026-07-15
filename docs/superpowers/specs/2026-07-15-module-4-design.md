@@ -272,9 +272,9 @@ New `## File-Level Rules — implementation-report.md` entry for
   ```
   ## Implementation Report
   - Status: <Blueprint rejected — returned to Module 3 | Build failed — terminal | Fidelity check failed — terminal | Delivered>
-  - Blueprint gaps: <required when Status is "Blueprint rejected" — each gap: what is unresolved, which blueprint section should have resolved it, and which of UX Architect / Visual Director / Production Planner most likely owns it (per the responsibility split recorded in PROJECT_STATUS.md), offered as a pointer, not a decision made on Module 3's behalf>
-  - Build failure detail: <required when Status is "Build failed">
-  - Fidelity divergences: <required when Status is "Fidelity check failed"; optional notes when "Delivered">
+  - Blueprint gaps: <required when Status is "Blueprint rejected — returned to Module 3" — each gap: what is unresolved, which blueprint section should have resolved it, and which of UX Architect / Visual Director / Production Planner most likely owns it (per the responsibility split recorded in PROJECT_STATUS.md), offered as a pointer, not a decision made on Module 3's behalf>
+  - Build failure detail: <required when Status is "Build failed — terminal">
+  - Fidelity divergences: <required when Status is "Fidelity check failed — terminal"; optional notes when "Delivered">
   - Open dependencies carried from Production Brief: <list, if any>
   ```
 - **Validation rule:** `Status` must be exactly one of the four defined values — a closed enum,
