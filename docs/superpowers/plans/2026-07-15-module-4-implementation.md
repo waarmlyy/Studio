@@ -949,7 +949,7 @@ def validate_report(report_path, errors):
 
     required_field = REQUIRED_FIELD_BY_STATUS[status]
     if required_field is not None:
-        if not re.search(rf"^-\s+{re.escape(required_field)}:\s*\S", text, re.MULTILINE):
+        if not re.search(rf"^-\s+{re.escape(required_field)}:[ \t]*\S", text, re.MULTILINE):
             errors.append(
                 f"implementation-report.md Status is '{status}' but is missing a populated "
                 f"'{required_field}:' line"
@@ -1006,12 +1006,35 @@ cat > /tmp/module-4-validator-check/implementation-report.md <<'EOF'
 - Status: Blueprint rejected — returned to Module 3
 EOF
 python3 scripts/validate_implementation_report.py /tmp/module-4-validator-check/implementation-report.md; echo "exit: $?"
-rm -rf /tmp/module-4-validator-check
 ```
 Expected: `FAIL: /tmp/module-4-validator-check/implementation-report.md`, a line containing
 "missing a populated 'Blueprint gaps:' line", `exit: 1`
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 6: Regression test — a *present but empty* required field must still FAIL, even when
+      later content exists in the file**
+
+This is the exact case an earlier version of the required-field regex (`\s*\S` instead of
+`[ \t]*\S`) got wrong: `\s` matches newlines, so an empty field followed eventually by any
+non-whitespace character anywhere later in the file — the normal shape of a real report, which
+always has `Open dependencies carried from Production Brief:` after every other field —
+incorrectly counted as "populated."
+
+Run:
+```bash
+cat > /tmp/module-4-validator-check/implementation-report.md <<'EOF'
+## Implementation Report
+- Status: Blueprint rejected — returned to Module 3
+- Blueprint gaps:
+- Open dependencies carried from Production Brief: None
+EOF
+python3 scripts/validate_implementation_report.py /tmp/module-4-validator-check/implementation-report.md; echo "exit: $?"
+rm -rf /tmp/module-4-validator-check
+```
+Expected: `FAIL: /tmp/module-4-validator-check/implementation-report.md`, a line containing
+"missing a populated 'Blueprint gaps:' line", `exit: 1` — the empty `Blueprint gaps:` field must
+be caught even though `Open dependencies carried from Production Brief: None` follows it.
+
+- [ ] **Step 7: Commit**
 
 ```bash
 git add scripts/validate_implementation_report.py
