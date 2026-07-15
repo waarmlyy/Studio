@@ -9,5 +9,6 @@ project-workspace/*
 !project-workspace/module-4-fixture-run/
 project-workspace/module-4-fixture-run/frontend/node_modules/
 project-workspace/module-4-fixture-run/frontend/.next/
+!project-workspace/module-4-fixture-run-blueprint-gap/
 
 .superpowers/
