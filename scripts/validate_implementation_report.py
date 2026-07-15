@@ -44,7 +44,7 @@ def validate_report(report_path, errors):
 
     required_field = REQUIRED_FIELD_BY_STATUS[status]
     if required_field is not None:
-        if not re.search(rf"^-\s+{re.escape(required_field)}:\s*\S", text, re.MULTILINE):
+        if not re.search(rf"^-\s+{re.escape(required_field)}:[ \t]*\S", text, re.MULTILINE):
             errors.append(
                 f"implementation-report.md Status is '{status}' but is missing a populated "
                 f"'{required_field}:' line"
