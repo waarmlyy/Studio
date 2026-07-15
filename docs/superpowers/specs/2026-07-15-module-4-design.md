@@ -378,7 +378,76 @@ working first version:
 - **Runtime-verified Bash restriction** for the Frontend Implementer subagent — inherits the
   existing allowlist-only limitation (§4), does not solve it.
 
-## 14. New Plugin Surface Area
+## 14. Boundary With the Future Browser-Based QA Module
+
+Documentation only — this section makes explicit what §1, §5.2, §6, and §13 already imply about
+the boundary between Module 4 and whatever browser-based QA work comes after it. It changes nothing
+about the design itself.
+
+**Naming note:** "the future QA module" below refers to the browser-based QA capability deferred in
+§13 (visual, accessibility, performance, interaction) — it is deliberately **not** called "Module
+5." `ROADMAP.md`'s actual Module 5 is the Studio Brain Learning Loop (Knowledge Extraction +
+`brain-review`), an unrelated future module with a different responsibility. The QA capability has
+no assigned roadmap number today; this spec does not assign it one.
+
+### What Module 4 guarantees
+
+Only when `## Status` (§8) is `Delivered` or `Fidelity check failed` — both require a successful
+build (§3 ownership table: Fidelity Review only ever runs after Generation succeeds):
+
+- **A successful build.** The code in `frontend/` installs and compiles cleanly (§4) — verified
+  mechanically, not asserted.
+- **Deterministic project structure.** Fixed output stack (Next.js + Tailwind + shadcn/ui + Framer
+  Motion, §1), the same scaffold approach every run — no structural guesswork for a downstream
+  consumer to account for.
+- **A reproducible artifact.** `frontend/` is regenerated from the current `brief.md`/`concept.md`
+  on every run, never incrementally patched (§7) — a downstream consumer always sees a fresh
+  projection of the current blueprint, never stale merged state.
+- **Code-level fidelity to the approved blueprint — full, only when `Delivered`.** Every component
+  in `## Production Brief`'s inventory exists, section order matches `## UX Structure`, tokens match
+  `## Visual System`, required interactions are implemented in code (§5.2). When `## Status` is
+  `Fidelity check failed` instead, this guarantee is **partial** — the report's "Fidelity
+  divergences" field (§8) states exactly what still diverges; it must be read before assuming
+  structural completeness.
+
+### What Module 4 does not guarantee
+
+Never checked by this module, by design (§1, §5.2 — code-level review only, "never a browser, never
+a dev server"):
+
+- Visual correctness as rendered in a browser.
+- Accessibility compliance.
+- Performance/Lighthouse scores.
+- Responsive behavior across viewports.
+- Animation quality or smoothness (Framer Motion code exists per the blueprint; its runtime
+  behavior is never observed).
+- Runtime interaction correctness (a build/compile pass never executes interactive code paths).
+
+### What the future QA module may assume
+
+- **Must check `## Status` before touching `frontend/` at all.** Only `Delivered` and
+  `Fidelity check failed` ever leave a build-verified artifact behind. `Build failed` may leave
+  partial code in `frontend/` for human debugging (§10) but it is explicitly **not** proven to
+  build — a QA module must not attempt to run or audit it. `Blueprint rejected` leaves no code at
+  all (§5.1).
+- On `Delivered`: may assume the build succeeds and the code structurally matches the blueprint —
+  may proceed straight to browser-based checks.
+- On `Fidelity check failed`: may assume the build succeeds, but must read "Fidelity divergences"
+  first — some blueprint-specified elements may be absent or different from spec.
+- May **not** assume that build success implies runtime correctness, rendering correctness, or
+  accessibility compliance — none of those are evaluated by Module 4 at all.
+- May **not** assume placeholder assets (for `Open dependencies` carried from the blueprint, §6)
+  are final content.
+
+### Responsibilities that stop at Module 4
+
+Compile-time and structural correctness — verified, and Module 4's responsibility ends there.
+Everything observable only by actually running and rendering the application (visual, accessible,
+performant, responsive, animated, interactive) is explicitly out of scope here (§13) and starts
+fresh with the future QA module — Module 4 does not partially cover this ground, so there is no
+overlap to reconcile later.
+
+## 15. New Plugin Surface Area
 
 For the implementation plan: this design adds
 
