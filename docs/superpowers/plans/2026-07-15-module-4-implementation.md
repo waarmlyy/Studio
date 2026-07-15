@@ -503,11 +503,12 @@ Expected: `PASS: agents/frontend-implementer.md`
 Run: `grep -n "project-workspace/" agents/frontend-implementer.md | grep -v '\${CLAUDE_PLUGIN_ROOT}'`
 Expected: no output.
 
-- [ ] **Step 4: Verify the build-repair bound is stated exactly once, as 3**
+- [ ] **Step 4: Verify the build-repair bound is stated consistently, as 3, everywhere it appears**
 
 Run: `grep -c "bounded at 3 attempts\|3 total attempts\|after 3 attempts" agents/frontend-implementer.md`
-Expected: `3` (Process Step 3's two mentions plus Constraints' one mention) — confirms the number is
-stated consistently within this file, not accidentally typed as a different number anywhere.
+Expected: `4` (Process Step 3's two mentions, Process Step 4's "after 3 attempts" bullet, and
+Constraints' one mention) — confirms the number is stated consistently within this file, not
+accidentally typed as a different number anywhere.
 
 - [ ] **Step 5: Commit**
 
