@@ -175,16 +175,17 @@ Append this text at the very end of the file:
   ```
   ## Implementation Report
   - Status: <Blueprint rejected — returned to Module 3 | Build failed — terminal | Fidelity check failed — terminal | Delivered>
-  - Blueprint gaps: <required when Status is "Blueprint rejected">
-  - Build failure detail: <required when Status is "Build failed">
-  - Fidelity divergences: <required when Status is "Fidelity check failed"; optional notes when "Delivered">
+  - Blueprint gaps: <required when Status is "Blueprint rejected — returned to Module 3">
+  - Build failure detail: <required when Status is "Build failed — terminal">
+  - Fidelity divergences: <required when Status is "Fidelity check failed — terminal"; optional notes when "Delivered">
   - Open dependencies carried from Production Brief: <list, if any>
   ```
 - **Validation rules:** `Status` must be exactly one of the four defined values — a closed enum,
   checked structurally by `scripts/validate_implementation_report.py` (design spec §8, §11) rather
   than left to a manual reading check. `Blueprint gaps` is required exactly when `Status` is
-  "Blueprint rejected"; `Build failure detail` exactly when "Build failed"; `Fidelity divergences`
-  exactly when "Fidelity check failed" (optional otherwise) — each checked by the same validator.
+  "Blueprint rejected — returned to Module 3"; `Build failure detail` exactly when "Build failed —
+  terminal"; `Fidelity divergences` exactly when "Fidelity check failed — terminal" (optional
+  otherwise) — each checked by the same validator.
 ```
 
 - [ ] **Step 3: Verify insertion landed correctly**
@@ -686,9 +687,9 @@ Append to `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/implementation-
 ```
 ## Implementation Report
 - Status: <Blueprint rejected — returned to Module 3 | Build failed — terminal | Fidelity check failed — terminal | Delivered>
-- Blueprint gaps: <only when Status is "Blueprint rejected">
-- Build failure detail: <only when Status is "Build failed">
-- Fidelity divergences: <only when Status is "Fidelity check failed"; optional note when "Delivered">
+- Blueprint gaps: <only when Status is "Blueprint rejected — returned to Module 3">
+- Build failure detail: <only when Status is "Build failed — terminal">
+- Fidelity divergences: <only when Status is "Fidelity check failed — terminal"; optional note when "Delivered">
 - Open dependencies carried from Production Brief: <list, if any>
 ```
 
