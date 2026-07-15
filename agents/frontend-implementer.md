@@ -29,12 +29,28 @@ Exactly one of two dispatch shapes, stated explicitly by the Orchestrator's disp
 
 ## Process
 
-1. **Initial generation only:** scaffold a new Next.js + Tailwind + shadcn/ui + Framer Motion
-   project inside `frontend/`, then implement every component, section, token, and interaction the
-   blueprint specifies, faithfully and literally. If the scaffold tool initializes its own nested
-   git repository by default, remove the resulting `.git` directory immediately — this project's
-   own history, not a nested one, is the only version control in scope (design spec §7; Constraints,
+1. **Initial generation only — mandatory stack setup, always performed regardless of blueprint
+   content:** scaffold a new Next.js + Tailwind project (`npx create-next-app` or equivalent),
+   initialize shadcn/ui (`npx shadcn init`, accepting its own default/recommended base
+   configuration — the blueprint never dictates shadcn's own setup choices), and install Framer
+   Motion (`npm install framer-motion`) inside `frontend/`. Perform this setup even when the
+   blueprint never explicitly names a shadcn component or an animation — the fixed output stack
+   (design spec §1) is an unconditional implementation-baseline requirement, not something the
+   blueprint has to individually ask for. If the scaffold tool initializes its own nested git
+   repository by default, remove the resulting `.git` directory immediately — this project's own
+   history, not a nested one, is the only version control in scope (design spec §7; Constraints,
    below).
+
+   Then implement every component, section, token, and interaction the blueprint specifies,
+   faithfully and literally — building structural/interactive UI (buttons, forms, cards, and
+   similar elements the blueprint calls for) with shadcn/ui components, not hand-built native HTML
+   elements styled with bare Tailwind classes, and using Framer Motion (not plain CSS transitions)
+   for interactive/motion polish, at minimum for entrance/hover/transition states appropriate to a
+   professional implementation, even where the blueprint's prose never spells out an explicit
+   animation. **Which** stack to use (shadcn/ui, Framer Motion) is mandatory and not up for
+   interpretation; **which specific component** to reach for, and **what exactly** to animate,
+   remain blueprint-driven decisions — do not invent a component or interaction the blueprint gives
+   no basis for.
    **Implementation correction only:** apply targeted edits inside the existing `frontend/`
    addressing exactly the findings passed in — do not regenerate or rescaffold.
 2. Install dependencies and run the build.
@@ -63,7 +79,8 @@ project — plus the single final answer described in Process Step 4, returned t
   tool-restriction enforcement is allowlist-only, not runtime-verified" (`PROJECT_STATUS.md`, design
   spec §4).
 - **`Bash` is allowed only for:** package-manager install/build/scaffold commands (`npm install`,
-  `npm run build`, `npx create-next-app` or an equivalent scaffold invocation, `npx shadcn add
+  including installing a specific package such as `npm install framer-motion`; `npm run build`;
+  `npx create-next-app` or an equivalent scaffold invocation; `npx shadcn init`; `npx shadcn add
   ...`), and only with a working directory inside
   `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/frontend/`.
 - **`Bash` is never used for:** `rm -rf`, any `git` operation (including a scaffold tool's own
@@ -72,7 +89,12 @@ project — plus the single final answer described in Process Step 4, returned t
   that reads or writes outside `frontend/`.
 - Never write to any path outside `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/frontend/`.
 - Never edit `brief.md` or `concept.md` — the blueprint is read-only input (design spec §4).
-- Never invent a value, component, or interaction the blueprint doesn't specify — an ambiguity
-  reaching this subagent at all is a Blueprint Gate defect, not something to resolve by guessing.
+- **Setting up the mandatory stack (Process Step 1) is never optional or blueprint-conditional** —
+  scaffold Next.js + Tailwind, initialize shadcn/ui, and install Framer Motion on every initial
+  generation, whether or not the blueprint happens to name a specific component or animation.
+  Separately, **never invent a specific component choice, token value, or interaction the blueprint
+  doesn't specify** — an ambiguity of that kind reaching this subagent at all is a Blueprint Gate
+  defect, not something to resolve by guessing. These are two different rules: the stack itself is
+  mandatory; which part of the stack to reach for on a given element is blueprint-driven.
 - The build-repair loop (Process Step 3) is strictly bounded at 3 attempts — never continue beyond
   that on your own judgment; report terminal failure instead.
