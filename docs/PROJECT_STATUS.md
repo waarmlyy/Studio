@@ -402,6 +402,23 @@ to triage confidently. **No implementation or planning has begun on any item bel
   mandatory outputs of Visual Director and/or Production Planner; or whether this is simply a
   limitation of the current handoff report. See the project owner's own conversation record for that
   evaluation; no decision has been made, no reference file has been touched.
+  **Confirmed a second time (2026-07-15), same pattern, described more generally this round:**
+  component choice, individual UX decisions, some design tokens, and other implementation-critical
+  details left unresolved, again forcing a simulated Frontend Engineer to make product/design calls
+  itself. The project owner explicitly named this a *recurring* problem and asked a second,
+  overlapping evaluation (architectural deficiency vs. normal behavior; which of the three
+  downstream modes should own responsibility; whether Module 3's completion criteria should require
+  `## Production Brief` to always be implementation-ready) — see the project owner's own
+  conversation record. Two independent real-usage occurrences of the same pattern is stronger
+  evidence than one under ADR-013's evidence bar, but still not treated here as sufficient to
+  decide, design, or implement anything — recorded, not acted on.
+  **Project owner's response (2026-07-15):** agrees this is now a strong candidate for future
+  architectural triage (no longer a single observation) and explicitly agrees with a proposed
+  responsibility split: UX Architect should resolve structural/interaction decisions; Visual
+  Director should resolve visual/design-token decisions; Production Planner should verify no
+  implementation-critical design decision remains unresolved before declaring the blueprint
+  implementation-ready. Explicitly still declined to design a solution at this stage — this
+  split is documented evidence/direction for a future spec, not an approved design.
 
 ## Open Questions
 
