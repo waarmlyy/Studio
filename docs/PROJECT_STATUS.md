@@ -387,6 +387,21 @@ to triage confidently. **No implementation or planning has begun on any item bel
   decided here. **The project owner has explicitly asked for an evaluation of whether this should
   become a permanent (mandatory) part of Module 3's sequence or remain an optional review step** —
   see the project owner's own conversation record for that discussion; no decision has been made.
+- **2026-07-15 — Simulated Module 4 handoff surfaced unresolved micro-level design decisions
+  presented as implementation blockers, not just true client dependencies.** Real usage: the
+  project owner asked a hypothetical Frontend Engineer whether `concept.md`/`## Production Brief`
+  were sufficient to begin implementation. It correctly separated true client dependencies (photos,
+  messaging links, logo assets, testimonials) from a second category — unresolved design
+  decisions it could not proceed without: proof strip layout (grid vs. slider), desktop Hero sizing
+  strategy (`100svh` vs. auto-height), border radius (4px vs. 8px), a specific button's brand color
+  (Telegram), section separation strategy, and a sticky CTA's visibility rule. In the project
+  owner's own words: these are design decisions, not implementation decisions, and ideally Module 4
+  should receive a blueprint requiring no further UX or visual judgment calls — only implementation.
+  **The project owner asked specifically for an evaluation of three framings, not a decision:**
+  whether this is an actual architectural gap in Module 3; whether these decisions should become
+  mandatory outputs of Visual Director and/or Production Planner; or whether this is simply a
+  limitation of the current handoff report. See the project owner's own conversation record for that
+  evaluation; no decision has been made, no reference file has been touched.
 
 ## Open Questions
 
