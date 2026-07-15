@@ -874,6 +874,16 @@ git add skills/frontend-engineer/SKILL.md
 git commit -m "Add Frontend Engineer skill entry point (Module 4)"
 ```
 
+**Note on "Error Handling" fidelity (added after Task 7's review):** the committed
+`SKILL.md`'s Error Handling section is semantically equivalent to design spec §10 — no
+behavioral deviation, no case added or removed — but is not byte-for-byte identical to the
+spec's prose (it expands one case's explanation and adds a `Handoff`/`Open dependencies`
+cross-reference for clarity, and rewords "(Blueprint Gate miss)" to "(a rare Blueprint Gate
+miss)"). This task's own Step 1 content block's parenthetical "(Design spec §10 — exact, no
+interpretation left to implementation.)" is therefore read as "faithful to the specified
+behavior," not "byte-identical prose" — the shipped file is correct as committed; no further
+change to `SKILL.md` is required.
+
 ---
 
 ### Task 8: `scripts/validate_implementation_report.py`
