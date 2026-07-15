@@ -50,7 +50,8 @@ against a build that failed, and never runs before Generation.
 
 A decision, not a file write (design spec §3 ownership table — only Handoff writes
 `implementation-report.md`): pass (`Delivered`), correction-loop exhaustion (`Fidelity check
-failed`), or blueprint ambiguity (`Blueprint rejected`) — each handed to Handoff.
+failed — terminal`), or blueprint ambiguity (`Blueprint rejected — returned to Module 3`) — each
+handed to Handoff.
 
 ## Consumes
 
