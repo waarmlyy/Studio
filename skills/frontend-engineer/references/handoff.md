@@ -26,7 +26,13 @@ all after a Setup precondition failure (`references/setup.md`) — there is noth
 2. Write `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/implementation-report.md` in full,
    in one pass, per the contract (`docs/PROJECT_WORKSPACE_CONTRACT.md`'s `### \`## Implementation
    Report\`` — Output, below). Populate only the fields the contract requires for the actual
-   `Status` reached; leave the rest out rather than filling them with an empty placeholder.
+   `Status` reached; leave the rest out rather than filling them with an empty placeholder. Each
+   populated field's value starts on the same line as the field label, immediately after the
+   colon — `scripts/validate_implementation_report.py` checks structurally for non-whitespace
+   content there, so a value that only appears on later, nested lines fails validation even though
+   the file has real content. When a field covers multiple items (e.g. several blueprint gaps),
+   write them inline on that one line — semicolon-separated or numbered inline (`1. ... 2. ...`) —
+   not as a multi-line nested list.
 3. Present a summary to the user:
    - `Delivered` — confirm the build succeeded and the code matches the blueprint; point to
      `frontend/`.
