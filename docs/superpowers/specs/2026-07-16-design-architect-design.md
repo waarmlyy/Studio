@@ -571,12 +571,18 @@ but described here as the target shape:
 
 ## 20. Relationship to Module 1-3 & Governance
 
-Design Architect does not modify Module 1, Module 2, or Module 3's own reference files, reasoning
-stages, or the responsibilities any existing mode already has. **One honest exception, stated
-plainly rather than glossed over:** the auto-invocation this design requires (§2, §23) is a single
-additive step appended to `studio-orchestrator/SKILL.md`'s Sequencing — the same file Module 1
-originated and Module 3 already extended once. This is a real edit to a Module 1-hosted file, not
-"no change."
+Design Architect does not change the responsibilities or decision logic of Module 1, Module 2, or
+Module 3's own reference files or reasoning stages — but it may require, and does require, one
+targeted documentation update where the orchestration flow itself changes. **One honest exception,
+stated plainly rather than glossed over:** the auto-invocation this design requires (§2, §23) is a
+narrow edit to `studio-orchestrator/SKILL.md`'s `## Ending Module 3` section — the same file Module
+1 originated and Module 3 already extended once, and the same *class* of edit Module 3's own
+precedent used (below): its existing text ("present `## Production Brief` and state Module 4 isn't
+available yet, full stop") stops describing actual behavior once Production Planner's completion
+auto-continues into Design Architect, so it is brought up to date rather than left stale beside new,
+contradictory text. This is a real edit to a Module 1-hosted file, not "no change" — but it changes
+what the orchestration *documentation says happens next*, never what any existing mode itself
+decides or produces.
 
 - `docs/PROJECT_WORKSPACE_CONTRACT.md` gains one new file-level rule (§17) for a new file type — no
   change to how `brief.md`/`concept.md` are read or written by any earlier module.
@@ -595,9 +601,10 @@ originated and Module 3 already extended once. This is a real edit to a Module 1
   that evidence bar is already met by **ADR-016 itself** (three independent real-project
   occurrences, already documented). No separate new ADR is filed because ADR-016 already is the
   qualifying evidence-driven decision this design spec acts on (§18), not because the SKILL.md edit
-  is behavior-neutral. What the edit does *not* do — consistent with Module 3's own precedent — is
-  alter any existing mode's own text, reasoning, or output requirements; it only appends what
-  happens after Production Planner completes.
+  is behavior-neutral. What the edit does *not* do — consistent with Module 3's own precedent, which
+  made the identical kind of narrow completing-edit to a stale post-completion sentence rather than
+  a pure append — is alter any existing mode's own text, reasoning, or output requirements; it only
+  updates the orchestration note describing what happens right after Production Planner completes.
 - Standard feature-branch → PR → merge workflow (ADR-009) applies to this module's implementation —
   Module 3's direct-to-`master` history remains a one-off exception, not a precedent this module
   extends.
@@ -635,10 +642,11 @@ the specification must never present that intent as already-implemented behavior
 
 - **Current:** Module 4 reads `concept.md` directly and is invoked as a fully separate session; this
   module's output is not consumed by anything yet; the current Module 4 (PR #2) is unmodified by
-  this spec; `ROADMAP.md`'s numbering is unchanged; Module 1, Module 2, and Module 3's own reference
-  files, reasoning, and responsibilities are unmodified (§20 notes the one real exception: a
-  `studio-orchestrator/SKILL.md` Sequencing addition); Module 3 → Design Architect auto-chaining
-  (§2) does not exist yet — it is built by this spec, not already true of the current pipeline.
+  this spec; `ROADMAP.md`'s numbering is unchanged; Module 1, Module 2, and Module 3's own
+  responsibilities and decision logic are unmodified (§20 notes the one real exception: a narrow
+  edit to `studio-orchestrator/SKILL.md`'s stale post-Module-3 orchestration note, not to any mode's
+  own text); Module 3 → Design Architect auto-chaining (§2) does not exist yet — it is built by this
+  spec, not already true of the current pipeline.
 - **Target (future, not built by this spec):** Module 4 consumes `implementation-specification.md`
   as its primary input and no longer needs `concept.md` directly (§4); the ROADMAP renumbering in
   §2 is performed as its own migration; a possible further future step (not designed here) could
@@ -673,8 +681,9 @@ For a future implementation plan — not built by this spec:
   `handoff.md`), mirroring Module 4's `references/` structure exactly. User Selection (§8) stays
   inline within Direction Generation's own flow, the same treatment Module 1's Decision Framework
   gate already receives — it is a pause point within a stage, not its own reference file.
-- One addition to `studio-orchestrator/SKILL.md`'s Sequencing: an automatic invocation of this new
-  skill immediately after Production Planner (§2).
+- One narrow edit to `studio-orchestrator/SKILL.md`'s `## Ending Module 3` section (§2, §20): its
+  stale post-Module-3 orchestration note is updated to auto-invoke this new skill immediately after
+  Production Planner, the same class of completing-edit Module 3's own precedent already used.
 - A new `## Implementation Specification` file-level rules section in
   `docs/PROJECT_WORKSPACE_CONTRACT.md` (§17).
 - A new structural validator, `scripts/validate_implementation_specification.py` (§17, §19).
