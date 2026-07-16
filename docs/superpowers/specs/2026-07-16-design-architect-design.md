@@ -510,10 +510,12 @@ spec follows its *pattern*, not an already-shipped contract entry.
 **Validator responsibility is strictly structural, never a quality judgment** — deferred to
 implementation, but the boundary is part of this contract: a future
 `scripts/validate_implementation_specification.py` may verify that a Motion Specification section
-exists, that every Component Decision carries both `Ideal source` and `Executable resolution`, that
-every major Production Brief block has a corresponding implementation section, that Design
-Constraints is present, that every required Design Token category exists, and that every responsive
-breakpoint has stated rules. It must never judge whether the motion feels elegant or the
+exists, that every Component Decision carries both `Ideal source` and `Executable resolution` (and a
+labeled state-variant entry for hover/focus/active/disabled/error where applicable, §9), that every
+major Production Brief block has a corresponding implementation section, that a Content & Microcopy
+Specification section exists (§9), that Design Constraints is present, that every required Design
+Token category exists, and that every responsive breakpoint has stated rules. It must never judge
+whether the motion feels elegant or the
 accessibility strategy is good enough — that judgment belongs exclusively to Design QA Gate (§13).
 Keeping this separation explicit at the contract level, not just the reasoning-stage level, is what
 keeps the eventual validator and the eventual QA Gate independently testable.
