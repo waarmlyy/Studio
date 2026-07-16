@@ -85,10 +85,10 @@ project — plus the single final answer described in Process Step 4, returned t
   `npx create-next-app` or an equivalent scaffold invocation; `npx shadcn init`; `npx shadcn add
   ...`), and only with a working directory inside
   `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/frontend/`.
-- **`Bash` is never used for:** `rm -rf`, any `git` operation (including a scaffold tool's own
-  default `git init` — remove any resulting `.git` directory instead of leaving it, per Process
-  Step 1), network access beyond the declared package registry, `sudo`, `curl`/`wget`, or anything
-  that reads or writes outside `frontend/`.
+- **`Bash` is never used for:** `rm -rf` or any other destructive removal, any `git` operation, network
+  access beyond the declared package registry, `sudo`, `curl`/`wget`, or anything that reads or writes
+  outside `frontend/` — with exactly one carve-out: removing a scaffold tool's own default-created
+  nested `.git` directory (never leave it in place), per Process Step 1.
 - Never write to any path outside `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/frontend/`.
 - Never edit `brief.md` or `concept.md` — the blueprint is read-only input (design spec §4).
 - **Setting up the mandatory stack (Process Step 1) is never optional or blueprint-conditional** —

@@ -30,7 +30,7 @@ def validate_report(report_path, errors):
         errors.append("implementation-report.md missing required section '## Implementation Report'")
         return
 
-    m = re.search(r"^-\s+Status:\s*(.+)$", text, re.MULTILINE)
+    m = re.search(r"^-\s+Status:[ \t]*(.+)$", text, re.MULTILINE)
     if not m:
         errors.append("implementation-report.md missing a 'Status:' line")
         return

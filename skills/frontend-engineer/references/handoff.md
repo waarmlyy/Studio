@@ -52,18 +52,18 @@ Append to `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/implementation-
 ```
 ## Implementation Report
 - Status: <Blueprint rejected — returned to Module 3 | Build failed — terminal | Fidelity check failed — terminal | Delivered>
-- Blueprint gaps: <only when Status is "Blueprint rejected — returned to Module 3">
-- Build failure detail: <only when Status is "Build failed — terminal">
-- Fidelity divergences: <only when Status is "Fidelity check failed — terminal"; optional note when "Delivered">
+- Blueprint gaps: <required when Status is "Blueprint rejected — returned to Module 3">
+- Build failure detail: <required when Status is "Build failed — terminal">
+- Fidelity divergences: <required when Status is "Fidelity check failed — terminal"; optional note when "Delivered">
 - Open dependencies carried from Production Brief: <list, if any>
 ```
 
 ## Consumes
 
-  - The terminal decision and any accompanying detail (gap list / build error / fidelity findings)
-    from whichever of Blueprint Gate, Generation, or Fidelity Review produced it.
-  - `## Production Brief`'s `Open dependencies` field (carried forward regardless of outcome).
+- The terminal decision and any accompanying detail (gap list / build error / fidelity findings)
+  from whichever of Blueprint Gate, Generation, or Fidelity Review produced it.
+- `## Production Brief`'s `Open dependencies` field (carried forward regardless of outcome).
 
 ## Produces
 
-  - `## Implementation Report` in `implementation-report.md` — Module 4's terminal deliverable.
+- `## Implementation Report` in `implementation-report.md` — Module 4's terminal deliverable.
