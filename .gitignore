@@ -7,3 +7,4 @@ project-workspace/*
 !project-workspace/acme-plumbing/
 !project-workspace/module-3-fixture-run/
 !project-workspace/design-architect-fixture-run/
+!project-workspace/design-architect-fixture-run-insufficient/
