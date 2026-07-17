@@ -1149,20 +1149,20 @@ def validate_spec(spec_path, errors):
     if comp_match:
         comp_text = comp_match.group(1)
         if comp_text.strip():
-            if "Ideal source:" not in comp_text:
+            if not re.search(r"Ideal source:[ \t]*\S", comp_text):
                 errors.append(
                     "implementation-specification.md '## Component Decisions' is "
-                    "missing an 'Ideal source:' label"
+                    "missing a populated 'Ideal source:' label"
                 )
-            if "Executable resolution:" not in comp_text:
+            if not re.search(r"Executable resolution:[ \t]*\S", comp_text):
                 errors.append(
                     "implementation-specification.md '## Component Decisions' is "
-                    "missing an 'Executable resolution:' label"
+                    "missing a populated 'Executable resolution:' label"
                 )
-            if "State variants:" not in comp_text:
+            if not re.search(r"State variants:[ \t]*\S", comp_text):
                 errors.append(
                     "implementation-specification.md '## Component Decisions' is "
-                    "missing a 'State variants:' label"
+                    "missing a populated 'State variants:' label"
                 )
 
     # Design Constraints: at least one explicit "- Do not" line.
@@ -1296,7 +1296,25 @@ python3 scripts/validate_implementation_specification.py /tmp/design-architect-v
 Expected:
 ```
 FAIL: /tmp/design-architect-validator-test/bad-component.md
-  - implementation-specification.md '## Component Decisions' is missing an 'Executable resolution:' label
+  - implementation-specification.md '## Component Decisions' is missing a populated 'Executable resolution:' label
+```
+
+- [ ] **Step 5: Write and run a permanent regression test — a present-but-empty required field must FAIL**
+  (the same bug class Module 4's own validator was fixed for: a label that exists but has no value
+  after it must never silently pass — checking mere label *presence* instead of a populated *value*
+  is exactly this bug. Write this test and confirm the fix in Step 1 actually catches it, not just
+  the fully-missing-label case Step 4 already covers.)
+
+Run:
+```bash
+sed 's/- Ideal source: shadcn\/ui/- Ideal source:/' \
+  /tmp/design-architect-validator-test/complete.md > /tmp/design-architect-validator-test/empty-ideal-source.md
+python3 scripts/validate_implementation_specification.py /tmp/design-architect-validator-test/empty-ideal-source.md
+```
+Expected:
+```
+FAIL: /tmp/design-architect-validator-test/empty-ideal-source.md
+  - implementation-specification.md '## Component Decisions' is missing a populated 'Ideal source:' label
 ```
 
 Clean up:
@@ -1304,7 +1322,7 @@ Clean up:
 rm -rf /tmp/design-architect-validator-test
 ```
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add scripts/validate_implementation_specification.py
