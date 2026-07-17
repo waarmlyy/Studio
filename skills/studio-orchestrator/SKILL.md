@@ -34,14 +34,18 @@ Run these in strict order — the MVP does not run modes in parallel (architectu
 
 After each mode, run Critical Reviewer Level 1 (`references/critical-reviewer.md`, Level 1 section) before advancing to the next mode — this is specified inside each mode's own reference file under "Before Handing Off"; the Orchestrator's job is just to make sure that step isn't skipped. Critical Reviewer Level 2 and the Decision Framework's concept-selection invocation happen only once, inside step 4 (Creative Director), exactly as in Module 1 — modes 5-8 may separately invoke the Decision Framework for their own granular choices (Hero A/B, dark/light, etc.), which is a different, optional invocation, not Level 2 recurring.
 
-## Ending Module 3
+## After Module 3
 
 Once Production Planner writes `## Production Brief`, present it to the user along with a short
-summary of how it draws on `## Artistic Direction`, `## UX Structure`, and `## Visual System`.
-State explicitly that Module 4 (Frontend Engineer + QA subagents, which will turn this brief into
-real code) is not yet available in this plugin version. `## Selected Concept` (Module 1's own
-terminal deliverable, per `references/creative-director.md`) should already have been presented to
-the user when Creative Director completed it, earlier in the same session.
+summary of how it draws on `## Artistic Direction`, `## UX Structure`, and `## Visual System`. Then
+automatically invoke the `design-architect` skill to continue directly into design-specification
+work — from the user's perspective this is a single, uninterrupted Studio session; internally,
+`design-architect` is its own standalone skill with its own versioning and tests (see
+`docs/superpowers/specs/2026-07-16-design-architect-design.md`). Module 4 (Frontend Engineer) itself
+remains a separate, later, manually-invoked step — state explicitly that it is not yet automatically
+connected to this pipeline. `## Selected Concept` (Module 1's own terminal deliverable, per
+`references/creative-director.md`) should already have been presented to the user when Creative
+Director completed it, earlier in the same session.
 
 ## Files This Skill Reads And Writes
 
