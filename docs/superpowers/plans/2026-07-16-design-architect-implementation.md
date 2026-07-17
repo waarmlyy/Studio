@@ -1613,7 +1613,7 @@ claude --print --plugin-dir . --output-format stream-json \
   "Using the design-architect skill directly (client-slug: design-architect-fixture-run-insufficient), run Setup / Preconditions against the fixture at project-workspace/design-architect-fixture-run-insufficient/concept.md and brief.md."
 ```
 Expected: Setup correctly identifies the fixture's content as too generic/non-actionable and rejects
-before Direction Generation ever runs — confirm no `## Design Tokens` or any of the other twelve
+before Direction Generation ever runs — confirm no `## Design Tokens` or any of the other thirteen
 content sections were ever written (Implementation Specification Generation never ran).
 
 - [ ] **Step 3: Independently verify the real output**
