@@ -146,7 +146,7 @@ Append this exact text to the end of the file:
     sections are required.
 ```
 
-- [ ] **Step 2: Verify insertion landed correctly**
+- [ ] **Step 3: Verify insertion landed correctly**
 
 Run:
 ```bash
@@ -161,7 +161,7 @@ diff <(git show HEAD:docs/PROJECT_WORKSPACE_CONTRACT.md) docs/PROJECT_WORKSPACE_
 ```
 Expected: `0` — a pure append, no existing line changed or removed.
 
-- [ ] **Step 3: Commit**
+- [ ] **Step 4: Commit**
 
 ```bash
 git add docs/PROJECT_WORKSPACE_CONTRACT.md
