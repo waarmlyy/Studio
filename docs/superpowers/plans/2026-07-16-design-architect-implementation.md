@@ -387,9 +387,13 @@ Expected: `PASS: skills/design-architect/references/direction-generation.md`
 
 Run:
 ```bash
-grep -in "dispatch\|subagent\|Task tool" skills/design-architect/references/direction-generation.md
+grep -in "dispatch\|subagent\|Task tool" skills/design-architect/references/direction-generation.md | grep -v "no subagent"
 ```
-Expected: no output — this stage uses `WebSearch`/`WebFetch` directly, never a subagent dispatch.
+Expected: no output. (The file's own Process text legitimately contains the phrase "no subagent" —
+Step 1's mandated content explicitly states this stage uses `WebSearch`/`WebFetch` directly instead
+of one — so a bare `grep -in "dispatch\|subagent\|Task tool"` always matches that one explanatory
+line; the second `grep -v "no subagent"` filters exactly that legitimate mention while still
+catching any real dispatch language, e.g. "dispatch a subagent" or "use the Task tool".)
 
 - [ ] **Step 4: Commit**
 
