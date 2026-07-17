@@ -1691,3 +1691,20 @@ Component Decisions / Interaction Specification / Content & Microcopy against th
 `## Design Tokens` table and the Design Constraints allowlist) — unlike general design-quality
 judgment, color-token cross-referencing is a structural check, not a subjective one, so it is a
 reasonable candidate for a future validator enhancement rather than a v1 requirement.
+
+**`validate_implementation_specification.py`'s tightened per-entry Component Decisions check
+(the fix above) surfaced a second, previously-invisible real gap in the same artifact.** Entry
+`### 8. Skip-to-Main-Content Link` has `Executable resolution:` and `State variants:` populated
+but no `Ideal source:` line at all — the entry is a plain accessibility `<a>` element with Tailwind
+focus classes, not resolved from any component library, so the live session apparently judged it
+had no candidate "ideal" source to name. `python3 scripts/validate_implementation_specification.py
+project-workspace/design-architect-fixture-run/implementation-specification.md` therefore now
+correctly returns `FAIL` for this committed artifact. This is left as-is rather than resolved by
+loosening the contract or the validator: the design spec §17 / `PROJECT_WORKSPACE_CONTRACT.md`
+contract requires all three fields on every entry, one artifact's edge case is not sufficient
+reason to redesign that contract post hoc, and the artifact itself is untouched live-session
+evidence for the same ADR-010 reason as the color-token gap above. If a genuine recurring class of
+Component Decisions with no meaningful "ideal source" (pure native-markup accessibility utilities,
+for example) turns out to be common in future runs, a deliberate contract evolution — e.g. an
+explicit `Ideal source: N/A — native implementation` sentinel with matching validator support —
+would be a considered v2 change, not an ad hoc one driven by a single artifact.
