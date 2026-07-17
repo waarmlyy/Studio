@@ -1,0 +1,4 @@
+## Implementation Report
+- Status: Blueprint rejected — returned to Module 3
+- Blueprint gaps: 1. Case-study showcase component layout is explicitly "not yet decided" between full-bleed sequential sections (one per case study, per-scroll-segment) and a horizontal click-through slider (## Production Brief, Component inventory). No other section resolves this — ## UX Structure names case studies as Key screens/sections without specifying how the component presents or transitions between them. Owner: UX Architect (structural/interaction decision); note to Visual Director: the choice materially affects whether Artistic Direction's "alternating full-bleed imagery and short breathing-room text blocks" rhythm — which implies sequential vertical stacking — is preserved or replaced by a horizontal interaction model.
+- Open dependencies carried from Production Brief: None — all three case-study image sets, wordmark, and accent color already supplied by client.

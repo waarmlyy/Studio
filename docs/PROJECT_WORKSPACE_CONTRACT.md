@@ -426,3 +426,37 @@ Validation Rules per section below for what it does *not* check).
   validator). `Confidence:` must be exactly `High`, `Medium`, or `Low` (Module 2 design spec §4) —
   every finding requires both a `Based on:` and a `Confidence:` line, checked by the validator.
   Confidence and priority are independent axes (design spec §4) — do not infer one from the other.
+
+## File-Level Rules — implementation-report.md
+
+- **`implementation-report.md`** — new in Module 4 (Frontend Engineer design spec §8). Created
+  entirely by the Handoff stage, in one pass, once the pipeline reaches a terminal state — earlier
+  stages (Blueprint Gate, Generation, Fidelity Review) decide the outcome but never write this file
+  themselves (design spec §3, Terminal-status ownership). `implementation-report.md` is never
+  edited in place once written; a later re-run of `frontend-engineer` for the same `client-slug`
+  regenerates both `frontend/` and this report from scratch (design spec §7) rather than appending
+  to or patching the previous run's report.
+
+## implementation-report.md Sections
+
+### `## Implementation Report`
+
+- **Owner:** Handoff stage of the `frontend-engineer` skill (`references/handoff.md`)
+- **Consumers:** The user (final artifact); a future browser-based QA module would consume
+  `frontend/` itself once it exists, not this report (design spec §14)
+- **Required:** Yes — exactly one report per run, regardless of outcome
+- **Expected format:**
+  ```
+  ## Implementation Report
+  - Status: <Blueprint rejected — returned to Module 3 | Build failed — terminal | Fidelity check failed — terminal | Delivered>
+  - Blueprint gaps: <required when Status is "Blueprint rejected — returned to Module 3">
+  - Build failure detail: <required when Status is "Build failed — terminal">
+  - Fidelity divergences: <required when Status is "Fidelity check failed — terminal"; optional notes when "Delivered">
+  - Open dependencies carried from Production Brief: <list, if any>
+  ```
+- **Validation rules:** `Status` must be exactly one of the four defined values — a closed enum,
+  checked structurally by `scripts/validate_implementation_report.py` (design spec §8, §11) rather
+  than left to a manual reading check. `Blueprint gaps` is required exactly when `Status` is
+  "Blueprint rejected — returned to Module 3"; `Build failure detail` exactly when "Build failed —
+  terminal"; `Fidelity divergences` exactly when "Fidelity check failed — terminal" (optional
+  otherwise) — each checked by the same validator.
