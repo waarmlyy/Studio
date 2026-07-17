@@ -478,8 +478,8 @@ correction request (bounded to 2 attempts, design spec §14).
      replace component decisions, do not simplify layouts, do not remove interaction states, do not
      reinterpret typography, do not substitute assets without explicit justification, do not invent
      user-visible copy of any kind.
-3. **Component Resolver and Motion System, applied while writing `## Component Decisions` and
-   `## Motion Specification` above:**
+3. **Component Resolver and Motion System, applied while writing the Component Decisions and
+   Motion Specification sections above:**
    - **Component Resolver** — a deterministic table, not a free choice:
 
      | Tier | Providers (v1) | Status |
@@ -491,7 +491,7 @@ correction request (bounded to 2 attempts, design spec §14).
      Every Component Decision's `Executable resolution:` always resolves to the Mandatory tier —
      Preferred/Optional providers are never resolved as executable in v1, regardless of how good a
      fit `Ideal source:` names.
-   - **Motion System** — `## Motion Specification` defines, made concrete with exact
+   - **Motion System** — the Motion Specification section defines, made concrete with exact
      timing/easing/duration/trigger per interaction type: page transition philosophy, section
      entrance rules, scroll interaction rules, hover interaction rules, micro-interaction rules,
      loading transitions, success/error feedback, modal behavior, drawer behavior, and
