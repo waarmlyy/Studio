@@ -47,14 +47,14 @@ all after a Setup precondition failure (`references/setup.md`) — there is noth
 
 ## Output
 
-Append to `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/implementation-report.md`:
+Write `${CLAUDE_PLUGIN_ROOT}/project-workspace/<client-slug>/implementation-report.md`:
 
 ```
 ## Implementation Report
 - Status: <Blueprint rejected — returned to Module 3 | Build failed — terminal | Fidelity check failed — terminal | Delivered>
 - Blueprint gaps: <required when Status is "Blueprint rejected — returned to Module 3">
 - Build failure detail: <required when Status is "Build failed — terminal">
-- Fidelity divergences: <required when Status is "Fidelity check failed — terminal"; optional note when "Delivered">
+- Fidelity divergences: <required when Status is "Fidelity check failed — terminal"; optional notes when "Delivered">
 - Open dependencies carried from Production Brief: <list, if any>
 ```
 
