@@ -483,14 +483,14 @@ Validation Rules per section below for what it does *not* check).
   When `Status` is `QA exhausted — escalated to user`, the final iteration additionally states a
   concise explanation of why automatic convergence was not achieved (design spec §14).
 
-### The thirteen Implementation Specification content sections
+### The fourteen Implementation Specification content sections
 
 - **Owner:** Implementation Specification Generation (draft), never modified by Handoff
-- **Required:** Yes, all thirteen, exactly when `Status` is `QA exhausted — escalated to user` or
+- **Required:** Yes, all fourteen, exactly when `Status` is `QA exhausted — escalated to user` or
   `Approved — Implementation Specification delivered` (the escalation package always includes the
   full draft, design spec §14); absent when `Status` is `Insufficient input — returned to Module 3`
   (Implementation Specification Generation never ran)
-- **The thirteen sections, exact headers:** `## Design Tokens`, `## Typography System`,
+- **The fourteen sections, exact headers:** `## Design Tokens`, `## Typography System`,
   `## Color System`, `## Component Decisions`, `## Motion Specification`,
   `## Interaction Specification`, `## Layout Rules`, `## Responsive Rules`, `## Accessibility`,
   `## Conversion-Oriented UX Decisions`, `## Block-by-Block Implementation Notes`,
@@ -501,5 +501,5 @@ Validation Rules per section below for what it does *not* check).
     `Executable resolution:` labels.
   - Every interactive entry under `## Component Decisions` states a `State variants:` label.
   - `## Design Constraints` contains at least one line beginning `- Do not`.
-  - `## Content & Microcopy Specification` is present as its own section whenever the thirteen
+  - `## Content & Microcopy Specification` is present as its own section whenever the fourteen
     sections are required.
