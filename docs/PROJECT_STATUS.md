@@ -62,12 +62,13 @@ None.
 
 ## Planned Modules
 
-- **Module 4 — Frontend Engineer + QA Subagents.** Blocked on: nothing architecturally (Module 3
-  now provides a production-ready brief to consume). **Not yet approved to start** — awaiting
-  explicit user go-ahead (see "Next Recommended Step" below). Must follow the standard
-  feature-branch → PR → merge workflow (ADR-009) — Module 3's direct-to-`master` implementation was
-  an explicitly documented one-off exception, not a new precedent.
-- **Module 5 — Studio Brain Learning Loop.** Blocked on: ≥1 real completed project via Modules 1-4.
+- **Module 6 — Studio Brain Learning Loop.** Blocked on: ≥1 real completed project via Modules 1-5.
+
+Modules 4 (Design Architect) and 5 (Frontend Engineer) are both implemented and merged to `master`
+but not yet listed under "Completed Modules" above — that move is part of a deferred freeze pass
+(version tags, `CHANGELOG.md`, this file's "Overall Progress"/"Current Version" banners), not yet
+started, pending explicit go-ahead. See [`ROADMAP.md`](ROADMAP.md) for their current, accurate
+entries in the meantime.
 
 Full detail (objective, dependencies, completion criteria, scope, architectural impact) for each:
 [`ROADMAP.md`](ROADMAP.md).
@@ -91,7 +92,7 @@ design: architecture spec + Brain spec (see `docs/superpowers/specs/`).
 
 ## Studio Brain Status
 
-Read-only in Modules 1 and 3 (no write/promotion path until Module 5). Content:
+Read-only in Modules 1 and 3 (no write/promotion path until Module 6). Content:
 
 | Category | Count | Status | Index |
 |---|---|---|---|
@@ -153,7 +154,7 @@ dependency.
 
 ## Implemented Learning Systems
 
-None. The Knowledge Extraction subagent + `brain-review` promotion workflow (Module 5) is the
+None. The Knowledge Extraction subagent + `brain-review` promotion workflow (Module 6) is the
 learning loop; nothing writes to the Brain yet.
 
 ## Current Design Pipeline
@@ -165,8 +166,10 @@ Business Consultant → Discovery → Strategy → Creative Director
                                                         ↓
                                     Art Director → UX Architect → Visual Director → Production Planner
 ```
-Ends at a concrete `## Production Brief`. Frontend Engineer (code generation, Module 4) is next in
-sequence but not yet built.
+Ends at a concrete `## Production Brief`. Design Architect (Module 4) auto-invokes immediately
+after, turning that brief into a deterministic `implementation-specification.md` — its output is
+not yet wired into Frontend Engineer (code generation, Module 5), which remains a separate,
+manually-invoked skill for now (see `ROADMAP.md` Module 4's Architectural impact).
 
 ## Current Website Audit Pipeline
 
@@ -177,7 +180,7 @@ Scope & Context → Acquisition (website-audit-crawler [+ competitor-research pe
                 → Evidence Review → Synthesis & Recommendations → Report Assembly
 ```
 Acquisition is mechanical dispatch (owned by the Orchestrator, not a reasoning stage). Ends at a
-written `report.md`; no finding is auto-promoted into Studio Brain (that path is Module 5).
+written `report.md`; no finding is auto-promoted into Studio Brain (that path is Module 6).
 
 ## Known Limitations
 
@@ -187,7 +190,7 @@ written `report.md`; no finding is auto-promoted into Studio Brain (that path is
   evidence against a real remote site, not the local test fixture or the image-first path) has not
   been exercised — this development machine's MCP server name collision (below) makes that path
   correctly fail fast instead. The image-first path was independently verified fully green, live.
-  Worth a real run on an unaffected machine before Module 4 depends on this acquisition pattern
+  Worth a real run on an unaffected machine before Module 5 depends on this acquisition pattern
   further.
 - `studio-brain/design-dna/` and `studio-brain/patterns/` are both still empty/nonexistent — Art
   Director, UX Architect, Visual Director, and Production Planner all handle this gracefully
@@ -199,7 +202,7 @@ written `report.md`; no finding is auto-promoted into Studio Brain (that path is
   non-concept-level choice (each mode's Decision Framework step is optional, triggered only "when a
   real named choice exists" — the fixture project didn't surface one). `ROADMAP.md`'s originally-
   stated Module 3 completion criterion around this is accordingly still open, not demonstrated.
-- Studio Brain cannot grow from real project experience yet (read-only until Module 5).
+- Studio Brain cannot grow from real project experience yet (read-only until Module 6).
 - Only 3 Decision Framework project types exist (local-service, saas, creative-agency) — the list
   is meant to grow (architecture spec §7) but currently covers a narrow slice of real client types
   (e.g., no e-commerce or enterprise profile yet).
@@ -240,7 +243,7 @@ Priority order, re-evaluated during the pre-freeze audit (2026-07-10):
   gap caused four real defects during Module 1 (see [`DECISIONS.md`](DECISIONS.md) ADR-004), all
   caught by manual/ad hoc review instead of the validator. Module 2 did not seed any Brain content
   (read-only by design, design spec §5), so this gap is still latent, not yet re-triggered — should
-  be added before any future module (Module 5's Knowledge Extraction, most directly) seeds more.
+  be added before any future module (Module 6's Knowledge Extraction, most directly) seeds more.
 - No CI/automated regression check for the `${CLAUDE_PLUGIN_ROOT}` path convention. Already caused
   one Critical-severity bug (ADR-008); nothing prevents a future reference file from reintroducing
   a bare path.
@@ -459,15 +462,17 @@ Carried forward from architecture spec §14, plus two real ones Module 2 surface
 - **Brain retrieval at scale.** The index (this freeze's hardening) buys real headroom over "read
   the whole folder," but it is not itself infinitely scalable — a hand-maintained table with
   thousands of rows has its own limits, and nothing automatically keeps it in sync with the notes
-  it summarizes. Revisit before Module 5's Knowledge Extraction starts adding real notes at volume.
-- **Module 4's subagent-Orchestrator reintegration is undesigned.** Frontend Engineer (Module 4) is
-  a subagent by roadmap design — isolated context, single final answer — which is exactly the
-  failure mode architecture §3 says motivated the whole "one Orchestrator, not 8 agents" decision
-  in the first place. No protocol exists yet for how a subagent's output gets critiqued by the same
-  continuous, self-questioning conversation the rest of the system depends on. Module 2's
-  acquisition/reasoning boundary is a related but narrower pattern (observation-only subagent, no
-  judgment) — it does not by itself answer how a *code-writing* subagent's output gets critiqued.
-  Design this explicitly before Module 4 implementation starts, not during it.
+  it summarizes. Revisit before Module 6's Knowledge Extraction starts adding real notes at volume.
+- **Module 5's subagent-Orchestrator reintegration was inherited, not resolved.** Frontend
+  Engineer's `frontend-implementer` is a subagent by design — isolated context, single final
+  answer — which is exactly the failure mode architecture §3 says motivated the whole "one
+  Orchestrator, not 8 agents" decision in the first place. Module 5 shipped with two
+  Orchestrator-side reasoning stages (Blueprint Gate, Fidelity Review) around the subagent rather
+  than a general reintegration protocol — a narrower, module-specific answer, not the general
+  pattern this risk originally called for. Module 2's acquisition/reasoning boundary remains a
+  related but narrower pattern (observation-only subagent, no judgment) — neither it nor Module 5's
+  bracketing stages answer the general question of how any future *code-writing* subagent's output
+  gets critiqued. Still open for whichever future module needs a code-writing subagent again.
 - **Subagent tool-restriction enforcement is allowlist-only, not runtime-verified.** Module 2's
   fail-fast Degradation Rules depend on the dispatched subagent both having a minimal `tools:`
   grant *and* actually following its written instructions — two real incidents during Module 2's
@@ -475,7 +480,7 @@ Carried forward from architecture spec §14, plus two real ones Module 2 surface
   exact branch before being caught by a human reviewing the trace. The current mitigation is
   removing tools that enable the specific failure mode observed (e.g. `Bash`), not a structural
   guarantee. A future subagent with a broader legitimate tool grant has no equivalent backstop.
-- **Tag-mirroring debt** could compound once Brain content starts growing again (Module 5's
+- **Tag-mirroring debt** could compound once Brain content starts growing again (Module 6's
   Knowledge Extraction, most directly — Module 2 added zero Brain content) if not addressed in the
   validator before then — each new note type/seed content batch is another chance to repeat the
   same defect class.
@@ -491,11 +496,12 @@ Carried forward from architecture spec §14, plus two real ones Module 2 surface
 
 ## Next Recommended Step
 
-Module 4 (Frontend Engineer + QA Subagents) is next in sequence, but **not yet approved to start**
-— explicit user instruction. When approved, begins with `superpowers:brainstorming` per the same
-process Modules 1, 2, and 3 followed, not straight to a plan or implementation. Must use the
-standard feature-branch → PR → merge workflow (ADR-009) — see "Current Active Branch" below for why
-this matters more than usual for Module 4 specifically.
+Modules 4 (Design Architect) and 5 (Frontend Engineer) are both implemented and merged to `master`.
+Module 6 (Studio Brain Learning Loop) is next in the roadmap sequence but **blocked** — it needs
+≥1 real completed project through Modules 1-5 to have anything worth extracting, not an explicit
+approval gate the way Modules 2-5 each required. A freeze pass for Modules 4/5 (version tags,
+`CHANGELOG.md`, this file's "Overall Progress"/"Current Version" banners) has **not** been started
+and awaits its own explicit go-ahead, same as every prior module's freeze.
 
 ## Current Active Branch
 
@@ -510,13 +516,18 @@ that was simply not taken. Found and named during Module 3's independent whole-b
 project owner's explicit decision (2026-07-14) was to record this as a documented exception rather
 than rewrite Git history to retroactively match the ideal process: `git commit --amend`/rebase onto
 a synthetic branch after the fact would have replaced real history with a fabricated one, which is
-worse than an honestly-labeled deviation. **This is a one-off exception, not a new precedent** — the
-standard feature-branch → PR → merge workflow (ADR-009) resumes starting with Module 4.
+worse than an honestly-labeled deviation. **This was expected to be a one-off exception** — but
+Module 4 (Design Architect) also merged to `master` locally without a GitHub PR (feature branch +
+worktree used, unlike Module 3, but no PR opened — a second, separately documented deviation, see
+`ROADMAP.md` Module 4's Status). The standard feature-branch → PR → merge workflow (ADR-009)
+actually resumed with Module 5 (Frontend Engineer, [PR #2](https://github.com/waarmlyy/Studio/pull/2)).
 
 ## Current Milestone
 
 v0.3.0 shipped, Module 3 (Art Director / UX Architect / Visual Director / Production Planner)
-frozen. Next milestone: Module 4 kickoff (not yet started, awaiting explicit approval).
+frozen. Modules 4 (Design Architect) and 5 (Frontend Engineer) are both implemented and merged to
+`master` but not yet frozen with version tags (freeze pass deferred, pending explicit go-ahead).
+Module 6 (Studio Brain Learning Loop) remains blocked on ≥1 completed real project.
 
 ## Last Architectural Decisions
 

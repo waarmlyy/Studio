@@ -44,17 +44,19 @@ behavior without updating this file, `CHANGELOG.md`, `DECISIONS.md`, and `PROJEC
   validator + 1 deterministic test fixture. 15 files, 1070 lines, merged via PR #1.
 - **Architectural impact:** First subagents in the system (isolated context, heavy/parallel work —
   crawling and analysis don't need the Orchestrator's conversational context), validating the
-  acquisition/reasoning boundary pattern before Module 4 depends on it more heavily. First
+  acquisition/reasoning boundary pattern before Module 5 depends on it more heavily. First
   MCP-server integration (bundled `chrome-devtools`, behind a documented, swappable Browser
   Acquisition Capability abstraction — design spec §3.3). Did not yet exercise the originally
   anticipated "propose new Inspiration Library entries from a competitor site" mechanism — Module 2
-  is read-only against Studio Brain by design (design spec §5); that promotion path is Module 5's.
+  is read-only against Studio Brain by design (design spec §5); that promotion path is Module 6's.
 
 ## Module 3 — Art Director / UX Architect / Visual Director / Production Planner
 
 **Status:** Completed (v0.3.0). Implemented directly on `master` — a documented, one-off process
-exception (no feature branch/PR); see `PROJECT_STATUS.md` "Current Active Branch". The standard
-feature-branch → PR → merge workflow (ADR-009) resumes at Module 4.
+exception (no feature branch/PR); see `PROJECT_STATUS.md` "Current Active Branch". Module 4 (Design
+Architect) used a feature branch but also merged locally without a GitHub PR — a second, separately
+documented deviation (see Module 4's own entry below). The standard feature-branch → PR → merge
+workflow (ADR-009) actually resumed with Module 5 (Frontend Engineer).
 
 - **Objective:** Extend the Orchestrator past concept selection through to a concrete,
   implementation-ready production brief. Art Director sets artistic direction (mood, rhythm,
@@ -88,36 +90,85 @@ feature-branch → PR → merge workflow (ADR-009) resumes at Module 4.
   stable pattern (`ARCHITECTURE.md` Core mechanisms) and tightened "discrete per-mode write" as a
   requirement any future sequential-mode module should also follow.
 
-## Module 4 — Frontend Engineer + QA Subagents
+## Module 4 — Design Architect
 
-**Status:** Planned. **Not yet approved to start** — explicit user instruction required, per this
-project's established governance (Modules 2 and 3 both required explicit go-ahead before starting).
-Must use the standard feature-branch → PR → merge workflow (ADR-009) — Module 3's direct-to-`master`
-implementation was an explicitly documented one-off exception, not a new precedent.
+**Status:** Completed. Implemented on a feature branch (`design-architect`, via git worktree) but
+merged to `master` locally without a GitHub PR — a second documented one-off deviation from the
+standard feature-branch → PR → merge workflow (ADR-009), alongside Module 3's own
+direct-to-`master` exception.
 
-- **Objective:** Turn Production Planner's brief into real code, gated by Design Critique,
-  Accessibility Review, and Performance Review subagents before delivery.
+- **Objective:** Turn Module 3's creative intent (`## Selected Concept`, `## Production Brief`)
+  into a complete, deterministic `implementation-specification.md`, so Module 5 (Frontend Engineer)
+  never has to invent a design decision of its own. Auto-invoked by `studio-orchestrator`'s
+  Sequencing immediately after Production Planner completes — a new invocation pattern, distinct
+  from both Module 3 (same file) and Modules 2/5 (fully separate, manually invoked).
 - **Dependencies:** Module 3 (needs a production-ready brief to consume) — satisfied as of v0.3.0.
-- **Completion criteria:** A real client brief converts to working, reviewed frontend code without
-  manual intervention between planning and code generation.
-- **Estimated scope:** 1 code-generation subagent + 3 narrow review subagents.
-- **Architectural impact:** First module that writes application code, not markdown. First use of
-  existing generic design skills (premium-landing, ui-ux-pro-max, etc.) as execution tools whose
-  output the studio always critiques, never accepts blindly (architecture spec §3). Must also design
-  the subagent-Orchestrator reintegration protocol flagged as an open architectural risk since
-  Module 2's freeze (`PROJECT_STATUS.md` Architectural Risks) — no code-writing subagent's output
-  has yet been critiqued by the Orchestrator's continuous conversation the way Module 2's
-  observation-only subagents were.
+- **Completion criteria:** Both terminal `Status` outcomes (`Approved — Implementation
+  Specification delivered`, `Insufficient input — returned to Module 3`) proven via real live
+  `claude --plugin-dir` sessions (ADR-010) against dedicated fixture workspaces — including a real
+  Bounded Correction Loop convergence (2 correction passes, then a clean confirmation pass) after a
+  session interrupted by the account's own usage quota was resumed rather than restarted. An
+  independent final whole-branch review found 2 Important findings, both fixed. Two residual gaps
+  discovered in the committed live-validation artifact (two undeclared overlay colors; one
+  Component Decision entry missing `Ideal source:`) were left in place and recorded as Known
+  Limitations rather than hand-edited, preserving the artifact as genuine, unpolished live-session
+  evidence (see the implementation plan's own "Known Limitations" section).
+- **Estimated scope:** Standalone skill (1 `SKILL.md` + 5 reference files), 1 structural validator,
+  2 test fixtures, 2 live-validation runs. 13 implementation tasks, 25 commits.
+- **Architectural impact:** New closed 3-value `Status` enum. Introduces the Component Resolver's
+  Mandatory/Preferred/Optional tier pattern (only shadcn/ui + custom Tailwind/Framer Motion resolve
+  as *executable* in v1; 21st.dev/Magic UI/Aceternity/Origin are *ideal source* recommendations
+  only) as a concrete application of "generic architecture, executable v1, evidence-driven
+  expansion." Its output is **not yet connected** to Module 5's actual input — that connection
+  remains explicitly future, out-of-scope design work (design spec §4).
 
-## Module 5 — Studio Brain Learning Loop
+## Module 5 — Frontend Engineer
 
-**Status:** Planned (blocked on ≥1 completed real project via Modules 1-4)
+**Status:** Completed — merged to `master` via [PR #2](https://github.com/waarmlyy/Studio/pull/2)
+(2026-07-17). Not yet frozen with a version tag/CHANGELOG entry — that freeze pass is deferred,
+pending explicit go-ahead, the same discipline every prior module's freeze required.
+
+- **Objective:** Turn Production Planner's brief (`concept.md`'s `## Production Brief`) into a
+  build-verified Next.js + Tailwind + shadcn/ui + Framer Motion codebase, with a code-level
+  Fidelity Review and an explicit "return to Module 3" outcome for unresolved implementation-critical
+  ambiguities. Revised from the original concept during design: no Design Critique, Accessibility
+  Review, or Performance Review subagents, and no browser-based QA/dev server/visual checks
+  anywhere — explicitly a future, unnumbered module's job (design spec §1, §5.2, §14), not this one.
+- **Dependencies:** Module 3 (needs a production-ready brief to consume) — satisfied as of v0.3.0.
+  Does not yet consume Module 4's `implementation-specification.md` (see Module 4's Architectural
+  impact above).
+- **Completion criteria (as actually built, not as originally planned):** A real client brief
+  converts to working, code-level-fidelity-reviewed frontend code without manual intervention
+  between planning and code generation. Five-stage pipeline (Setup → Blueprint Gate → Generation →
+  Fidelity Review → Handoff), one `frontend-implementer` subagent with an internal bounded
+  build-repair loop (3 attempts) plus an Orchestrator-side bounded implementation-correction loop
+  (2 attempts) — never conflated. Both terminal paths (`Delivered`, `Blueprint rejected — returned
+  to Module 3`) proven via real live `claude --plugin-dir` sessions (ADR-010), one with a real `npm
+  install`/build. An internal whole-branch review (4 Minor findings, all fixed) and a second,
+  independent gate review before merge (2 trivial wording nits, fixed) both found zero
+  Critical/Important issues.
+- **Estimated scope:** 1 standalone skill (`skills/frontend-engineer/`, 5 reference files) + 1
+  subagent (`agents/frontend-implementer.md`) + 1 structural validator + 2 test fixtures + 2
+  live-validation runs (one with a real generated Next.js project committed as evidence). 12
+  implementation tasks, 33 commits.
+- **Architectural impact:** First module that writes application code, not markdown. Fixed output
+  stack (Next.js + Tailwind + shadcn/ui + Framer Motion) is a mandatory, blueprint-independent
+  baseline — which specific component/animation to reach for stays blueprint-driven (a real defect
+  found and fixed during implementation: the mandatory stack was initially being silently skipped
+  when a blueprint never explicitly named a component). `frontend-implementer`'s `Bash` grant is
+  narrowed by written constraint only, not a technical tool-scoping mechanism — inherits, does not
+  resolve, the standing Architectural Risk "Subagent tool-restriction enforcement is allowlist-only,
+  not runtime-verified" (`PROJECT_STATUS.md`).
+
+## Module 6 — Studio Brain Learning Loop
+
+**Status:** Planned (blocked on ≥1 completed real project via Modules 1-5)
 
 - **Objective:** Knowledge Extraction subagent drafts candidate notes (with reasoning and evidence)
   into `studio-brain/experimental/`; the `brain-review` skill presents each to the user one at a
   time for approval before it moves to its permanent home — including manifesto-revision proposals
   when a project reveals something about the studio's own philosophy, not just a reusable pattern.
-- **Dependencies:** Modules 1-4 — needs at least one real completed project to have anything worth
+- **Dependencies:** Modules 1-5 — needs at least one real completed project to have anything worth
   extracting. Placed last deliberately.
 - **Completion criteria:** A completed client project produces at least one Brain candidate note
   that the user reviews and approves through `brain-review`, without ever writing directly into an
