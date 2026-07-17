@@ -91,28 +91,41 @@ def validate_spec(spec_path, errors):
                 f"required section '{header}'"
             )
 
-    # Structural checks scoped to Component Decisions, only if the section exists.
+    # Structural checks scoped to Component Decisions, per entry, only if the section exists.
     comp_match = re.search(
         r"## Component Decisions\n(.*?)(?=\n## |\Z)", text, re.DOTALL
     )
     if comp_match:
         comp_text = comp_match.group(1)
         if comp_text.strip():
-            if not re.search(r"Ideal source:[ \t]*\S", comp_text):
-                errors.append(
-                    "implementation-specification.md '## Component Decisions' is "
-                    "missing a populated 'Ideal source:' label"
+            entry_matches = list(re.finditer(r"^### .+$", comp_text, re.MULTILINE))
+            for i, entry_m in enumerate(entry_matches):
+                entry_start = entry_m.start()
+                entry_end = (
+                    entry_matches[i + 1].start()
+                    if i + 1 < len(entry_matches)
+                    else len(comp_text)
                 )
-            if not re.search(r"Executable resolution:[ \t]*\S", comp_text):
-                errors.append(
-                    "implementation-specification.md '## Component Decisions' is "
-                    "missing a populated 'Executable resolution:' label"
-                )
-            if not re.search(r"State variants:[ \t]*\S", comp_text):
-                errors.append(
-                    "implementation-specification.md '## Component Decisions' is "
-                    "missing a populated 'State variants:' label"
-                )
+                entry_heading = entry_m.group(0).strip()
+                entry_text = comp_text[entry_start:entry_end]
+                if not re.search(r"Ideal source:[ \t]*\S", entry_text):
+                    errors.append(
+                        "implementation-specification.md '## Component Decisions' "
+                        f"entry '{entry_heading}' is missing a populated "
+                        "'Ideal source:' label"
+                    )
+                if not re.search(r"Executable resolution:[ \t]*\S", entry_text):
+                    errors.append(
+                        "implementation-specification.md '## Component Decisions' "
+                        f"entry '{entry_heading}' is missing a populated "
+                        "'Executable resolution:' label"
+                    )
+                if not re.search(r"State variants:[ \t]*\S", entry_text):
+                    errors.append(
+                        "implementation-specification.md '## Component Decisions' "
+                        f"entry '{entry_heading}' is missing a populated "
+                        "'State variants:' label"
+                    )
 
     # Design Constraints: at least one explicit "- Do not" line.
     dc_match = re.search(r"## Design Constraints\n(.*?)(?=\n## |\Z)", text, re.DOTALL)

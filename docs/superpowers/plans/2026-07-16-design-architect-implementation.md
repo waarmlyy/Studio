@@ -1663,3 +1663,31 @@ Per this project's established terminal flow (`subagent-driven-development`'s ow
 or `executing-plans`' equivalent), after all tasks pass their own validation: dispatch a final
 whole-branch code reviewer, then use `superpowers:finishing-a-development-branch` — the standard
 feature-branch → PR → merge workflow (ADR-009) applies to this module, the same as Module 4.
+
+---
+
+## Known Limitations (discovered via live validation)
+
+Recorded during the final whole-branch review, after Tasks 1–13 were already complete and
+committed. Not fixed by editing the underlying live-session evidence — see reasoning below.
+
+**Design QA Gate can miss undeclared-color self-consistency violations.** The Task 12 happy-path
+live session (`project-workspace/design-architect-fixture-run/implementation-specification.md`,
+`Status: Approved`) uses two colors — `bg-black/20` (Sheet backdrop, `## Component Decisions`) and
+`bg-black/40` (BEFORE-image overlay label, `## Interaction Specification` /
+`## Content & Microcopy Specification`) — that are never declared in `## Design Tokens` and never
+listed in `## Design Constraints`'s color allowlist. The same QA History shows the QA Gate
+correctly catching this exact bug class twice earlier in the same run (undeclared error colors in
+Iteration 1, undeclared hover/active colors in Iteration 2) — but these two overlay colors slipped
+through to the final `Approved` pass. This is concrete, real evidence of design spec §22's own
+caveat that Design QA Gate reasoning is best-effort self-assessment, not a formally verified
+guarantee (§22 "Known Limitation": QA correctness is not falsifiable in v1).
+
+The committed artifact is left unedited deliberately: it is genuine live-session evidence (ADR-010
+— no manual role-play as proof), and hand-patching a "real" QA Gate output after the fact would
+misrepresent what the pipeline actually produced. A future iteration of the validator could make
+this specific class of gap mechanically checkable (cross-reference every color literal used in
+Component Decisions / Interaction Specification / Content & Microcopy against the
+`## Design Tokens` table and the Design Constraints allowlist) — unlike general design-quality
+judgment, color-token cross-referencing is a structural check, not a subjective one, so it is a
+reasonable candidate for a future validator enhancement rather than a v1 requirement.
